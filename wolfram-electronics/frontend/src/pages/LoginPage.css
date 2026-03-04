@@ -1,0 +1,292 @@
+.login-page {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: #151515;
+    border-radius: 16px;
+    border: 1px solid #2a2a2a;
+    padding: 2.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.login-header p {
+    margin: 0;
+    color: #aaaaaa;
+    font-size: 0.95rem;
+}
+
+.login-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.tab-button {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #aaaaaa;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-button:hover {
+    color: #ffffff;
+}
+
+.tab-button.active {
+    color: #646cff;
+    border-bottom-color: #646cff;
+}
+
+.error-message,
+.success-message {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.error-message {
+    background-color: rgba(255, 128, 128, 0.1);
+    border: 1px solid rgba(255, 128, 128, 0.3);
+    color: #ff8080;
+}
+
+.success-message {
+    background-color: rgba(76, 175, 80, 0.1);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    color: #4caf50;
+}
+
+.error-message p,
+.success-message p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #cccccc;
+}
+
+.form-group input {
+    padding: 0.75rem 1rem;
+    background-color: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #646cff;
+    background-color: #0f0f0f;
+}
+
+.form-group input::placeholder {
+    color: #666666;
+}
+/*  add hover effekt   */
+.forgot-password-link {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -0.5rem;
+    margin-bottom: 0.5rem;
+}
+.forgot-password-button {
+    background: none;
+    border: none;
+    color: #646cff;
+    font-size: 0.9rem;
+    /* font-size: 2rem; */
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    
+}
+.forgot-password-button:hover {
+    color: #535bf2;
+    text-decoration: underline;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    margin-top: 0.5rem;
+    background-color: #646cff;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+    background-color: #535bf2;
+    transform: translateY(-2px);
+}
+
+.submit-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.oauth-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 2rem 0;
+    color: #666666;
+}
+
+.oauth-divider::before,
+.oauth-divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.oauth-divider span {
+    padding: 0 1rem;
+    font-size: 0.9rem;
+}
+
+.oauth-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.oauth-button {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    background-color: #1a1a1a;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.oauth-button:hover:not(:disabled) {
+    background-color: #2a2a2a;
+    border-color: #3a3a3a;
+}
+
+.oauth-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.oauth-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Two Factor Authentification Styles */
+.two-factor-prompt {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.two-factor-prompt p {
+    color: #cccccc;
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.two-factor-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.back-button {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    background-color: #2a2a2a;
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.back-button:hover:not(:disabled) {
+    background-color: #3a3a3a;
+    border-color: #666;
+}
+
+.back-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .login-container {
+        padding: 2rem 1.5rem;
+    }
+
+    .login-header h1 {
+        font-size: 1.75rem;
+    }
+}
+
+
+

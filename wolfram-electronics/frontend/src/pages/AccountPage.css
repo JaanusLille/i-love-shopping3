@@ -1,0 +1,432 @@
+.account-page {
+    min-height: calc(100vh - 200px);
+    padding: 2rem 1rem;
+    display: flex;
+    /* display: flex-start; */
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.account-container {
+    max-width: 600px;
+    width: 100%;
+    background-color: #1a1a1a;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* .account-reading { */
+.account-header {
+    /* margin-bottom: 15rem; */
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.account-header h1 {
+    color: #ffffff;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.account-header p {
+    color: #cccccc;
+    font-size: 1rem;
+}
+
+.account-details {
+    background-color: #222;
+    border-radius: 8px;
+    /* padding: 8px; */
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+/* get hover parametres */
+.detail-row {
+    display: flex;
+    /* display: grid; */
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #333;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    color: #aaaaaa;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.detail-value {
+    color: #ffffff;
+    font-size: 0.95rem;
+    text-align: right;
+}
+
+
+
+
+.account-actions {
+    margin-top: 2rem;
+}
+
+
+
+.delete-account-button {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    background-color: rgba(255, 80, 80, 0.1);
+    border: 1px solid #ff5050;
+    border-radius: 8px;
+    color: #ff5050;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-account-button:hover:not(:disabled) {
+    background-color: rgba(255, 80, 80, 0.2);
+    border-color: #ff6666;
+}
+
+.delete-account-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.delete-confirm {
+    background-color: #2a1a1a;
+    border: 1px solid #ff5050;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+/* .delete-account-button { */  
+.delete-confirm p {
+    color: #ffcccc;
+    margin-bottom: 1rem;
+    /* margin-bottom: 3rem; */
+    line-height: 1.5;
+}
+
+.delete-confirm-buttons {
+    display: flex;
+    /* display: grid; */
+    gap: 1rem;
+}
+
+.confirm-delete-button {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    background-color: #ff5050;
+                    /* background-color: #ff5050; */ 
+                    /* padding: 2rem 1rem; */
+    border: 1px solid #ff5050;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+
+
+.confirm-delete-button:hover:not(:disabled) {
+    background-color: #ff6666;
+    border-color: #ff6666;
+}
+
+
+
+
+
+
+.confirm-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cancel-delete-button {
+    flex: 1;
+
+    /* flex:   */
+    padding: 0.75rem 1.5rem;
+    background-color: #2a2a2a;
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cancel-delete-button:hover:not(:disabled) {
+    background-color: #3a3a3a;
+    border-color: #666;
+}
+
+.cancel-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.error-message {
+    background-color: rgba(255, 80, 80, 0.1);
+    border: 1px solid #ff5050;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.error-message p {
+    color: #ffcccc;
+    margin-bottom: 0.5rem;
+}
+
+.retry-button {
+    padding: 0.5rem 1rem;
+    background-color: #2a2a2a;
+    border: 1px solid #555;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.retry-button:hover {
+    background-color: #3a3a3a;
+}
+
+.loading {
+    text-align: center;
+    color: #cccccc;
+    font-size: 1.1rem;
+    padding: 2rem;
+}
+/* dd */
+@media (max-width: 600px) {
+    .account-container {
+        padding: 1.5rem;
+    }
+
+    .account-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .detail-value {
+        text-align: left;
+    }
+    .delete-confirm-buttons {
+        flex-direction: column;
+    }
+}
+
+
+
+
+/* Two Factor Authentification Styles :)  */
+.two-factor-section {
+    background-color: #222;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+.two-factor-section h2 {
+    color: #ffffff;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+.two-factor-status {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.two-factor-status.enabled p {
+    color: #4caf50;
+    font-weight: 500;
+}
+
+.two-factor-status.disabled p {
+    color: #aaaaaa;
+}
+
+.enable-2fa-button,
+.disable-2fa-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+/* .disable-2fa-button { */ 
+.enable-2fa-button {
+    background-color: #646cff;
+    color: #ffffff;
+}
+
+.enable-2fa-button:hover:not(:disabled) {
+    background-color: #535bf2;
+}
+
+.disable-2fa-button {
+    background-color: rgba(255, 80, 80, 0.1);
+    border: 1px solid #ff5050;
+    color: #ff5050;
+}
+
+.disable-2fa-button:hover:not(:disabled) {
+    background-color: rgba(255, 80, 80, 0.2);
+}
+/* lisa rohkem klasse */
+.two-factor-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.two-factor-setup p {
+    color: #cccccc;
+    margin: 0;
+}
+
+.qr-code-container {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+    background-color: #1a1a1a;
+    border-radius: 8px;
+}
+
+.qr-code {
+    max-width: 250px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.secret-backup {
+    background-color: #1a1a1a;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.secret-backup p {
+    color: #aaaaaa;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.secret-code {
+    display: block;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #646cff;
+    background-color: #0f0f0f;
+    padding: 0.75rem;
+    border-radius: 6px;
+    word-break: break-all;
+    text-align: center;
+}
+
+.verification-input {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.verification-input label {
+    color: #cccccc;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* .verify-button, 
+.cancel-setup-button {
+    flex: 
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+} */
+
+.code-input {
+    padding: 0.75rem 1rem;
+    background-color: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-family: monospace;
+    letter-spacing: 0.5rem;
+    text-align: center;
+    transition: border-color 0.2s ease;
+}
+
+.code-input:focus {
+    outline: none;
+    border-color: #646cff;
+}
+
+.verification-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.verify-button,
+.cancel-setup-button {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.verify-button {
+    background-color: #646cff;
+    color: #ffffff;
+}
+
+.verify-button:hover:not(:disabled) {
+    background-color: #535bf2;
+}
+
+.cancel-setup-button {
+    background-color: #2a2a2a;
+    border: 1px solid #555;
+    color: #ffffff;
+}
+
+.cancel-setup-button:hover:not(:disabled) {
+    background-color: #3a3a3a;
+}
+
+/* .verify-button */
+.verify-button:disabled,
+.cancel-setup-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* @media (padding: 2rem;) {
+    .account-container {
+        padding: 1.5rem;
+    } */

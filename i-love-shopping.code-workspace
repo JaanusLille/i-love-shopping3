@@ -1,0 +1,21 @@
+{
+    "folders": [
+        {
+            "name": "root",
+            "path": "."
+        },
+        {
+            "name": "backend",
+            "path": "wolfram-electronics/backend"
+        },
+        {
+            "name": "frontend", 
+            "path": "wolfram-electronics/frontend"
+        }
+    ],
+    "settings": {
+        "java.compile.nullAnalysis.mode": "automatic",
+        "java.configuration.updateBuildConfiguration": "interactive",
+        "vitest.rootConfig": "wolfram-electronics/frontend/vitest.config.ts"
+    }
+}

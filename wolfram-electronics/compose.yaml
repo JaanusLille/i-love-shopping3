@@ -1,0 +1,116 @@
+services:
+  db:
+    image: postgres:16
+    container_name: wolfram-postgres
+    environment:
+      POSTGRES_DB: wolframdb
+      POSTGRES_USER: wolfram
+      POSTGRES_PASSWORD: wolfram
+    ports:
+      - "15432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wolfram"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - wolfram-network
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: wolfram-rabbitmq
+    ports:
+      - "5672:5672"      
+      - "15672:15672"    
+    environment:
+      RABBITMQ_DEFAULT_USER: wolfram
+      RABBITMQ_DEFAULT_PASS: wolfram
+    networks:
+      - wolfram-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wolfram-backend
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/wolframdb
+      SPRING_DATASOURCE_USERNAME: wolfram
+      SPRING_DATASOURCE_PASSWORD: wolfram
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: wolfram
+      RABBITMQ_PASSWORD: wolfram
+    ports:
+      - "8080:8080"
+    networks:
+      - wolfram-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Use relative path here. 
+        # nginx will proxy "/api" to backend. 
+        VITE_API_URL: /api
+    container_name: wolfram-frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - wolfram-network
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: wolfram-pgadmin
+    depends_on:
+      - db
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - wolfram-network
+
+  test-server:
+    image: node:22-alpine
+    container_name: wolfram-test-server
+    working_dir: /app/test
+    volumes:
+      - ../test:/app/test
+    environment:
+      API_URL: http://backend:8080/api
+    command: sh -c "npm install && npm start"
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+    networks:
+      - wolfram-network
+    restart: unless-stopped
+
+networks:
+  wolfram-network:
+    driver: bridge
+
+volumes:
+  db-data:

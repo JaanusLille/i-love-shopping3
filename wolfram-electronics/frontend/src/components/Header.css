@@ -1,0 +1,285 @@
+.header {
+  background-color: #111;
+  color: #ffffff;
+  width: 100%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Row 1 ---------- */
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.5rem;
+  gap: 1rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.logo-mark {
+  font-size: 1.4rem;
+}
+
+.logo-text {
+  letter-spacing: 0.03em;
+}
+
+.header-top-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.user-info {
+  font-size: 0.9rem;
+  color: #cccccc;
+  white-space: nowrap;
+  padding: 0.25rem 0.75rem;
+  background-color: rgba(100, 108, 255, 0.1);
+  border: 1px solid rgba(100, 108, 255, 0.3);
+  border-radius: 6px;
+}
+
+.user-info strong {
+  color: #646cff;
+  font-weight: 600;
+}
+
+.language-select {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #444;
+  background-color: #1f1f1f;
+  color: #ffffff;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-form input[type="text"] {
+  min-width: 220px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid #444;
+  background-color: #1a1a1a;
+  color: #ffffff;
+}
+
+.search-form button {
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid #555;
+  background-color: #2a2a2a;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.login-button,
+.logout-button,
+.orders-button,
+.account-button,
+.cart-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #555;
+  background-color: #2a2a2a;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.orders-button,
+.account-button {
+  border-color: #646cff;
+  background-color: rgba(100, 108, 255, 0.1);
+  color: #646cff;
+}
+.orders-button:hover,
+.account-button:hover {
+  background-color: rgba(100, 108, 255, 0.2);
+  border-color: #7b82ff;
+}
+/* Can Laters add more tweaks  */
+/* More hovers needed for cart ?  */
+
+.logout-button {
+  border-color: #ff8080;
+  background-color: rgba(255, 128, 128, 0.1);
+  color: #ff8080;
+}
+
+.logout-button:hover {
+  background-color: rgba(255, 128, 128, 0.2);
+  border-color: #ff6666;
+}
+
+.cart-button {
+  font-size: 1.1rem;
+  padding-inline: 0.7rem;
+  position: relative;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #646cff;
+  color: #ffffff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 2px solid #111;
+}
+
+.login-button:hover,
+.cart-button:hover,
+.search-form button:hover {
+  background-color: #3a3a3a;
+}
+
+/* ---------- Row 2 ---------- */
+
+.header-bottom {
+  background-color: #181818;
+  border-top: 1px solid #222;
+  padding: 0.4rem .5rem;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-item {
+  position: relative;
+}
+
+.menu-button,
+.menu-link {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu-link {
+  text-decoration: none;
+}
+
+.menu-button:hover,
+.menu-link:hover {
+  background-color: #2b2b2b;
+}
+
+/* Active route highlighting for NavLink */
+.menu-link.active,
+.dropdown-menu a.active {
+  background-color: #343434;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  position: absolute;
+  top: 90%;
+  left: 0;
+  min-width: 180px;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0;
+  border-radius: 8px;
+  background-color: #181818;
+  border: 1px solid #333;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  display: none;
+  z-index: 10;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 0.4rem 0.9rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.dropdown-menu a:hover {
+  background-color: #2b2b2b;
+}
+
+.menu-item.dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+/* ---------- Responsive tweaks ---------- */
+
+@media (max-width: 900px) {
+  .header-top {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 0.75rem;
+  }
+
+  .search-form input[type="text"] {
+    min-width: 160px;
+  }
+
+  .menu {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-top-right {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .user-info {
+    width: 100%;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  .search-form {
+    flex: 1 1 100%;
+  }
+
+  .search-form input[type="text"] {
+    width: 100%;
+  }
+}
