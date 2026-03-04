@@ -1,9 +1,17 @@
-.monitors-page {
+/* Products style code  for Wolfram Electronics */
+
+.products-page {
     max-width: 1400px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
 }
 
+.products-page h1 {
+    margin: 0;
+    color:#000000
+}
+
+/* Header ülevaatus tehtud */
 .products-header {
     display: flex;
     justify-content: space-between;
@@ -13,9 +21,28 @@
     gap: 1.5rem;
 }
 
+
 .page-header {
-    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
 }
+
+
+
+.page-subtitle {
+    color: #aaaaaa;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.products-header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Sort / View controls */
 
 .sort-controls {
     display: flex;
@@ -47,17 +74,7 @@
     border-color: #555;
 }
 
-.page-header h1 {
-    margin-bottom: 0.5rem;
-    font-size: 2.5rem;
-    font-weight: 700;
-}
-
-.page-subtitle {
-    color: #aaaaaa;
-    font-size: 1.1rem;
-    margin: 0;
-}
+/* Status messages */
 
 .loading-state,
 .error-message,
@@ -79,34 +96,70 @@
     color: #888888;
 }
 
+/* Grid layout */
+
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1.5rem;
+    margin-bottom: 2rem;
 }
 
-.monitor-card {
+/* List layout */
+
+.products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+/* Product card */
+
+.product-card {
     background-color: #151515;
     border-radius: 12px;
     border: 1px solid #2a2a2a;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     overflow: hidden;
+    /* display: grid; */
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.monitor-card:hover {
+.product-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     border-color: #3a3a3a;
 }
 
+/* List-view card */
+
+.product-card--list {
+    flex-direction: row;
+}
+
+.product-card--list .product-image-wrapper {
+    width: 220px;
+    min-width: 220px;
+    padding-top: 0;
+    height: 160px;
+}
+
+.product-card--list .product-body {
+    flex: 1;
+    justify-content: center;
+}
+
+/* Product image */
+
 .product-image-wrapper {
+    /* position: relative; */
     position: relative;
     width: 100%;
-    padding-top: 75%;
+    padding-top: 56.25%;
     background-color: #0f0f0f;
     overflow: hidden;
 }
@@ -120,9 +173,11 @@
     transition: transform 0.3s ease;
 }
 
-.monitor-card:hover .product-image {
+.product-card:hover .product-image {
     transform: scale(1.05);
 }
+
+/* Product body */
 
 .product-body {
     padding: 1.25rem;
@@ -136,6 +191,7 @@
     font-size: 0.85rem;
     color: #888888;
     text-transform: uppercase;
+    /* letter-spacing: 2.5px; */
     letter-spacing: 0.5px;
     font-weight: 500;
 }
@@ -145,12 +201,14 @@
     font-weight: 600;
     margin: 0;
     line-height: 1.3;
+    color: #ffffff;
 }
 
 .product-description {
     font-size: 0.9rem;
     color: #cccccc;
     line-height: 1.5;
+    /* margin: 12; */
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -164,14 +222,18 @@
     margin-top: 0.25rem;
 }
 
+/* Spec table (used by monitors, harmless elsewhere) */
+
 .monitor-specs {
     margin-top: 0.5rem;
     padding: 1rem;
     background-color: #1a1a1a;
-    border-radius: 8px;
+    /* border-radius: 8px; */
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    border-radius: 12px;
+    border: 1px solid #2a2a2a;
 }
 
 .spec-row {
@@ -188,12 +250,17 @@
 
 .spec-value {
     color: #ffffff;
+    /* font-weight: 700; */
     font-weight: 600;
 }
+
+/* Footer */
+/*  */
 
 .product-footer {
     margin-top: auto;
     padding-top: 1rem;
+    /* display: grid; */
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -202,10 +269,12 @@
 }
 
 .product-price {
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.05rem;
+    font-weight: 600;
     color: #ffffff;
 }
+
+/* Nupud ja sildid */
 
 .add-to-cart-button {
     padding: 0.5rem 1.25rem;
@@ -257,17 +326,116 @@
     transform: scale(0.98);
 }
 
+/* LeheKüljeNumbrid: ------------------------------------ */
+/* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
+/* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.pagination-button {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #2a2a2a;
+    background-color: #151515;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+    background-color: #2a2a2a;
+}
+
+.pagination-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-info {
+    color: #cccccc;
+    font-size: 0.9rem;
+}
+
+.pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.pagination-page-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.4rem;
+    border-radius: 6px;
+    border: 1px solid #2a2a2a;
+    background-color: #151515;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pagination-page-btn:hover:not(:disabled) {
+    background-color: #2a2a2a;
+    border-color: #444;
+}
+
+.pagination-page-btn.active {
+    background-color: #646cff;
+    border-color: #646cff;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: default;
+}
+
+.pagination-ellipsis {
+    color: #666;
+    padding: 0 0.3rem;
+    font-size: 0.9rem;
+    user-select: none;
+}
+
+.pagination-size-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 1rem;
+    padding-left: 1rem;
+    border-left: 1px solid #333;
+}
+
+.pagination-size-selector label {
+    color: #888888;
+    font-size: 0.85rem;
+}
+
+.page-size-select {
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid #2a2a2a;
+    background-color: #151515;
+    color: #ffffff;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.page-size-select:focus {
+    outline: none;
+    border-color: #646cff;
+}
+
+
+
 @media (max-width: 768px) {
-    .monitors-page {
+    .products-page {
         padding: 1.5rem 1rem;
-    }
-
-    .page-header h1 {
-        font-size: 2rem;
-    }
-
-    .page-subtitle {
-        font-size: 1rem;
     }
 
     .products-grid {
@@ -285,60 +453,87 @@
     }
 }
 
-/* LeheKüljeNumbrid: ------------------------------------ */
-/* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
-/* @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ */
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 2rem;
-}
-.pagination-button {
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    border: 1px solid #2a2a2a;
-    background-color: #151515;
-    color: #ffffff;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: background-color 0.2s ease;
-}
-.pagination-button:hover:not(:disabled) {
-    background-color: #2a2a2a;
-}
-
-.pagination-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-.pagination-info {
-    color: #cccccc;
-    font-size: 0.9rem;
-}
-/*  */
-
-@media (max-width: 480px) {
-    .products-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .monitor-card {
-        max-width: 100%;
-    }
-
+@media (max-width: 600px) {
     .products-header {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .sort-controls {
+    .products-header-right {
         width: 100%;
+    }
+
+    .sort-controls {
+        flex: 1;
     }
 
     .sort-select {
         width: 100%;
     }
+
+    .product-card--list {
+        flex-direction: column;
+    }
+
+    .product-card--list .product-image-wrapper {
+        width: 100%;
+        padding-top: 56.25%;
+        height: auto;
+        min-width: 0;
+    }
 }
+
+@media (max-width: 480px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* 
+
+
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+
+.page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+} */
+
+
+/* 
+.rm-header {
+    margin-bottom: 0.25rem;
+}
+
+.rm-header h1 {
+    color: #ffffff;
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem;
+}
+
+.rm-header p {
+    margin: 0;
+    color: #888888;
+    font-size: 0.95rem;
+} */
 
