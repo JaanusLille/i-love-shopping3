@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import QuantityControls from "../components/QuantityControls";
+import ReviewSection from "../components/ReviewSection";
 import { buildApiUrl } from "../utils/apiConfig";
 import "./ProductDetailPage.css";
 
@@ -41,6 +43,7 @@ interface ProductDetail {
     id: number;
     sku: string;
     name: string;
+    slug: string;
     description?: string | null;
     priceCents: number;
     currency: string;
@@ -49,6 +52,8 @@ interface ProductDetail {
     brandName?: string | null;
     categoryName?: string | null;
     images: ProductImage[];
+    averageRating?: number;
+    ratingCount?: number;
     weightGrams?: number | null;
     lengthMm?: number | null;
     widthMm?: number | null;
@@ -61,6 +66,45 @@ interface ProductDetail {
     laptop?: LaptopDetails | null;
     desktop?: DesktopDetails | null;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+interface ProductRecommendation {
+    id: number;
+    name: string;
+    slug: string;
+    brandName?: string | null;
+    categoryName?: string | null;
+    priceCents: number;
+    currency: string;
+    imageUrl?: string | null;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const formatPrice = (price: number, currency: string) =>
     `${price.toFixed(2)} ${currency}`;
@@ -82,19 +126,22 @@ const formatDimensions = (length?: number | null, width?: number | null, height?
 };
 
 const ProductDetailPage: React.FC = () => {
-    const { id } = useParams<{ id: string }>();
+    const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
     const { addItem, removeItem, getItemQuantity } = useCart();
     const [product, setProduct] = useState<ProductDetail | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const [recommendations, setRecommendations] = useState<ProductRecommendation[]>([]);
+    const [isRecommendationsLoading, setIsRecommendationsLoading] = useState(false);
+    const [recommendationsError, setRecommendationsError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchProduct = async () => {
             // console.log(id);
-            if (!id) {
-                setError("Product ID is missing");
+            if (!slug) {
+                setError("Product not found");
                 return;
             }
 
@@ -103,23 +150,20 @@ const ProductDetailPage: React.FC = () => {
                 setError(null);
 
                 const response = await fetch(
-                    buildApiUrl(`products/${id}`)
+                    buildApiUrl(`products/${slug}`)
                 );
 
                 if (!response.ok) {
                     if (response.status === 404) {
-                        // console.log(response.status);
                         throw new Error("Product not found");
                     }
                     throw new Error(`Request failed with status ${response.status}`);
                 }
 
                 const data: ProductDetail = await response.json();
-                // console.log(data);
                 setProduct(data);
             } catch (err: unknown) {
                 const message = err instanceof Error ? err.message : "Unknown error";
-                // console.log(message);
                 setError(message);
             } finally {
                 setIsLoading(false);
@@ -127,7 +171,63 @@ const ProductDetailPage: React.FC = () => {
         };
 
         fetchProduct();
-    }, [id]);
+    }, [slug]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+    useEffect(() => {
+        const fetchRecommendations = async () => {
+            if (!slug) {
+                setRecommendations([]);
+                return;
+            }
+
+            try {
+                setIsRecommendationsLoading(true);
+                setRecommendationsError(null);
+
+                const response = await fetch(
+                    buildApiUrl(`products/${slug}/recommendations?limit=6`)
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Request failed with status ${response.status}`);
+                }
+
+                const data: ProductRecommendation[] = await response.json();
+                setRecommendations(Array.isArray(data) ? data : []);
+            } catch (err: unknown) {
+                const message = err instanceof Error ? err.message : "Unknown error";
+                setRecommendationsError(message);
+                setRecommendations([]);
+            } finally {
+                setIsRecommendationsLoading(false);
+            }
+        };
+
+        fetchRecommendations();
+    }, [slug]);
+
+
+
+
+
+
+
+
+
+
+
 
     if (isLoading) {
         return (
@@ -176,7 +276,7 @@ const ProductDetailPage: React.FC = () => {
                         <div className="main-image-wrapper">
                             <img
                                 src={mainImage.url}
-                                alt={mainImage.alt}
+                                alt={mainImage.alt || product.name}
                                 className="main-image"
                             />
                         </div>
@@ -195,7 +295,7 @@ const ProductDetailPage: React.FC = () => {
                                     className={`thumbnail ${selectedImageIndex === index ? "active" : ""}`}
                                     onClick={() => setSelectedImageIndex(index)}
                                 >
-                                    <img src={img.url} alt={img.alt} />
+                                    <img src={img.url} alt={img.alt || product.name} />
                                 </button>
                             ))}
                         </div>
@@ -403,22 +503,48 @@ const ProductDetailPage: React.FC = () => {
                     {/* Add to Cart Section */}
                     <div className="product-actions">
                         {(() => {
-                            const inCart = getItemQuantity(product.id) > 0;
+                            const quantity = getItemQuantity(product.id);
                             const firstImage = product.images.length > 0 
                                 ? product.images[0] 
                                 : null;
                             
                             const available = product.stock - (product.reservedStock ?? 0);
-                            return inCart ? (
-                                <button
-                                    type="button"
-                                    className="remove-from-cart-button-large"
-                                    onClick={() => {
-                                        removeItem(product.id);
-                                    }}
-                                >
-                                    Remove from Cart
-                                </button>
+                            return quantity > 0 ? (
+
+
+
+
+
+
+
+
+
+                                <>
+                                    <QuantityControls
+                                        productId={product.id}
+                                        stock={available}
+                                        size="large"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="remove-from-cart-button-large"
+                                        onClick={() => {
+                                            removeItem(product.id);
+                                        }}
+                                    >
+                                        Remove from Cart
+                                    </button>
+                                </>
+
+
+
+
+
+
+
+
+
+
                             ) : (
                                 <button
                                     type="button"
@@ -429,6 +555,7 @@ const ProductDetailPage: React.FC = () => {
                                             addItem({
                                                 id: product.id,
                                                 name: product.name,
+                                                slug: product.slug,
                                                 price: price,
                                                 currency: product.currency,
                                                 imageUrl: firstImage?.url ?? null,
@@ -445,6 +572,97 @@ const ProductDetailPage: React.FC = () => {
                     </div>
                 </div>
             </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <section className="recommended-products-section">
+                <h2>Recommended Products</h2>
+
+                {isRecommendationsLoading && (
+                    <p className="recommended-products-message">Loading recommendations...</p>
+                )}
+
+                {!isRecommendationsLoading && recommendationsError && (
+                    <p className="recommended-products-message">
+                        Could not load recommendations right now.
+                    </p>
+                )}
+
+                {!isRecommendationsLoading && !recommendationsError && recommendations.length === 0 && (
+                    <p className="recommended-products-message">No recommendations available.</p>
+                )}
+
+                {!isRecommendationsLoading && recommendations.length > 0 && (
+                    <div className="recommended-products-grid">
+                        {recommendations.map((item) => (
+                            <article
+                                key={item.id}
+                                className="recommended-product-card"
+                                onClick={() => navigate(`/products/${item.slug}`)}
+                            >
+                                <div className="recommended-product-image-wrapper">
+                                    {item.imageUrl ? (
+                                        <img
+                                            src={item.imageUrl}
+                                            alt={item.name}
+                                            className="recommended-product-image"
+                                        />
+                                    ) : (
+                                        <div className="recommended-product-no-image">No image</div>
+                                    )}
+                                </div>
+                                <div className="recommended-product-body">
+                                    {item.brandName && (
+                                        <div className="recommended-product-brand">{item.brandName}</div>
+                                    )}
+                                    <h3 className="recommended-product-name">{item.name}</h3>
+                                    {item.categoryName && (
+                                        <div className="recommended-product-category">{item.categoryName}</div>
+                                    )}
+                                    <div className="recommended-product-footer">
+                                        <span className="recommended-product-price">
+                                            {formatPrice(item.priceCents / 100, item.currency)}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="recommended-product-view-btn"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                navigate(`/products/${item.slug}`);
+                                            }}
+                                        >
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            {/* Reviews Section */}
+            <ReviewSection productSlug={product.slug} productId={product.id} />
+
+
+
+
+
+
+
+
+
+            
         </main>
     );
 };
