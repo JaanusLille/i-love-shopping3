@@ -1,4 +1,5 @@
-/* Products style code  for Wolfram Electronics */
+/* Loodud uus stiilide fail */
+/* Pandud kokku 3 stiilide faili, et faile liiga palju ei oleks */
 
 .products-page {
     max-width: 1400px;
@@ -42,7 +43,14 @@
     gap: 1rem;
 }
 
-/* Sort / View controls */
+
+
+
+
+
+
+
+
 
 .sort-controls {
     display: flex;
@@ -74,7 +82,12 @@
     border-color: #555;
 }
 
-/* Status messages */
+
+
+
+
+
+
 
 .loading-state,
 .error-message,
@@ -96,7 +109,7 @@
     color: #888888;
 }
 
-/* Grid layout */
+/*  */
 
 .products-grid {
     display: grid;
@@ -105,7 +118,9 @@
     margin-bottom: 2rem;
 }
 
-/* List layout */
+
+
+
 
 .products-list {
     display: flex;
@@ -114,7 +129,9 @@
     margin-bottom: 2rem;
 }
 
-/* Product card */
+
+
+
 
 .product-card {
     background-color: #151515;
@@ -135,7 +152,11 @@
     border-color: #3a3a3a;
 }
 
-/* List-view card */
+
+
+
+
+
 
 .product-card--list {
     flex-direction: row;
@@ -153,7 +174,10 @@
     justify-content: center;
 }
 
-/* Product image */
+
+
+
+
 
 .product-image-wrapper {
     /* position: relative; */
@@ -177,7 +201,9 @@
     transform: scale(1.05);
 }
 
-/* Product body */
+
+
+
 
 .product-body {
     padding: 1.25rem;
@@ -222,7 +248,9 @@
     margin-top: 0.25rem;
 }
 
-/* Spec table (used by monitors, harmless elsewhere) */
+
+
+
 
 .monitor-specs {
     margin-top: 0.5rem;
@@ -254,7 +282,10 @@
     font-weight: 600;
 }
 
-/* Footer */
+
+
+
+
 /*  */
 
 .product-footer {
@@ -273,6 +304,10 @@
     font-weight: 600;
     color: #ffffff;
 }
+
+
+
+
 
 /* Nupud ja sildid */
 
