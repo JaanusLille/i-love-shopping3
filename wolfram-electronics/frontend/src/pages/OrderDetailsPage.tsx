@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../utils/apiClient";
 import { buildApiUrl } from "../utils/apiConfig";
 import "./OrderDetailsPage.css";
 
-type OrderStatus = "PENDING_PAYMENT" | "PAID" | "PROCESSED" | "CANCELED" | "EXPIRED";
+type OrderStatus = "PENDING_PAYMENT" | "PAID" | "PROCESSED" | "DELIVERED" | "CANCELED" | "EXPIRED";
 
 interface OrderItemDetail {
     productId: number;
     productName: string;
+    productSlug: string;
     quantity: number;
     priceCents: number;
     currency: string;
@@ -26,6 +27,8 @@ interface OrderDetail {
     createdAt: string;
     updatedAt: string;
     processedAt: string | null;
+    deliveredAt: string | null;
+    customerConfirmedDelivery: boolean;
     customerFirstName: string;
     customerLastName: string;
     customerEmail: string;
@@ -244,6 +247,22 @@ const OrderDetailsPage: React.FC = () => {
                                 </span>
                             </div>
                         )}
+
+
+
+
+                        {order.deliveredAt && (
+                            <div className="detail-row">
+                                <span className="detail-label">Delivered</span>
+                                <span className="detail-value">
+                                    {formatDate(order.deliveredAt)}
+                                </span>
+                            </div>
+                        )}
+
+
+
+
                         {order.status === "CANCELED" && (
                             <div className="detail-row">
                                 <span className="detail-label">Cancelled</span>
@@ -274,9 +293,29 @@ const OrderDetailsPage: React.FC = () => {
                                         {formatPrice(item.priceCents, item.currency)} each
                                     </span>
                                 </div>
-                                <span className="item-total">
-                                    {formatPrice(item.lineTotalCents, item.currency)}
-                                </span>
+
+
+
+                                <div className="item-right">
+                                    <span className="item-total">
+                                        {formatPrice(item.lineTotalCents, item.currency)}
+                                    </span>
+                                    {order.customerConfirmedDelivery && isAccountView && (
+                                        <Link
+                                            to={`/products/${item.productSlug}`}
+                                            className="write-review-link"
+                                        >
+                                            Write a review
+                                        </Link>
+                                    )}
+                                </div>
+
+
+
+
+
+
+                                
                             </div>
                         ))}
                     </div>

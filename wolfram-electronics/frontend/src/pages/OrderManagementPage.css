@@ -144,6 +144,11 @@
     color: #2196f3;
 }
 
+.status-delivered {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
 .status-canceled,
 .status-expired {
     background-color: rgba(244, 67, 54, 0.2);

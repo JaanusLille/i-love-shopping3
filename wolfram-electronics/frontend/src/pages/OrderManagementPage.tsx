@@ -5,7 +5,8 @@ import { apiClient } from "../utils/apiClient";
 import { buildApiUrl } from "../utils/apiConfig";
 import "./OrderManagementPage.css";
 
-type OrderStatus = "PENDING_PAYMENT" | "PAID" | "PROCESSED" | "CANCELED" | "EXPIRED";
+// type OrderStatus = "PENDING_PAYMENT" | "PAID" | "PROCESSED" | "CANCELED" | "EXPIRED";
+type OrderStatus = "PENDING_PAYMENT" | "PAID" | "PROCESSED" | "DELIVERED" | "CANCELED" | "EXPIRED";
 
 interface OrderListItem {
     id: number;
@@ -31,6 +32,7 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
     { value: "PENDING_PAYMENT", label: "Pending Payment" },
     { value: "PAID", label: "Paid" },
     { value: "PROCESSED", label: "Processed/Shipped" },
+    { value: "DELIVERED", label: "Delivered" },
     { value: "CANCELED", label: "Canceled" },
     { value: "EXPIRED", label: "Expired" },
 ];
