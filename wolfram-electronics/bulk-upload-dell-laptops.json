@@ -1,0 +1,46 @@
+[
+  {
+    "sku": "DELL-XPS15-9530",
+    "name": "Dell XPS 15 9530",
+    "description": "15.6-inch premium ultrabook with Intel Core i7-13700H, 16GB DDR5 RAM, 512GB SSD, NVIDIA RTX 4050, 3.5K OLED InfinityEdge display. Stunning design meets powerful performance.",
+    "priceCents": 199900,
+    "currency": "EUR",
+    "stock": 30,
+    "brandId": 4,
+    "categoryId": 1,
+    "images": ["dell-xps15-front.jpg", "dell-xps15-side.jpg"]
+  },
+  {
+    "sku": "DELL-INSP16-5630",
+    "name": "Dell Inspiron 16 5630",
+    "description": "16-inch mainstream laptop with Intel Core i5-1340P, 8GB RAM, 512GB SSD, 1920x1200 IPS display. Affordable and dependable for everyday computing.",
+    "priceCents": 74900,
+    "currency": "EUR",
+    "stock": 65,
+    "brandId": 4,
+    "categoryId": 1,
+    "images": ["dell-inspiron16-front.jpg", "dell-inspiron16-side.jpg"]
+  },
+  {
+    "sku": "DELL-LAT5540",
+    "name": "Dell Latitude 5540",
+    "description": "15.6-inch enterprise-grade laptop with Intel Core i7-1365U, 16GB RAM, 256GB SSD, 1920x1080 IPS display, vPro support. Purpose-built for IT-managed fleets.",
+    "priceCents": 144900,
+    "currency": "EUR",
+    "stock": 45,
+    "brandId": 4,
+    "categoryId": 1,
+    "images": ["dell-latitude5540-front.jpg", "dell-latitude5540-side.jpg"]
+  },
+  {
+    "sku": "DELL-G16-7630",
+    "name": "Dell G16 7630 Gaming",
+    "description": "16-inch gaming laptop with Intel Core i7-13650HX, 16GB DDR5 RAM, 1TB SSD, NVIDIA RTX 4060 8GB, 240Hz QHD+ display. Serious gaming performance without breaking the bank.",
+    "priceCents": 159900,
+    "currency": "EUR",
+    "stock": 25,
+    "brandId": 4,
+    "categoryId": 1,
+    "images": ["dell-g16-front.jpg", "dell-g16-side.jpg"]
+  }
+]

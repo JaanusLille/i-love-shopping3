@@ -1,0 +1,5 @@
+sku,name,description,priceCents,currency,stock,brandId,categoryId,images
+LENOVO-X1C-G12,Lenovo ThinkPad X1 Carbon Gen 12,"14-inch ultralight business laptop with Intel Core Ultra 7, 16GB RAM, 512GB SSD, 2.8K OLED display. The gold standard for enterprise mobility.",189900,EUR,35,1,1,LenovoCarbonFront.jpg;LenovoCarbonSide.png
+LENOVO-T14S-G5,Lenovo ThinkPad T14s Gen 5,"14-inch thin and light professional laptop with Intel Core Ultra 5, 16GB RAM, 256GB SSD, 1920x1200 IPS display. Reliable everyday business workhorse.",129900,EUR,50,1,1,LenovoThinkPadT14sFront.jpg;LenovoThinkPadT14sSide.png
+LENOVO-SLIM5-16,Lenovo IdeaPad Slim 5 16,"16-inch consumer all-rounder with AMD Ryzen 7 8845HS, 16GB RAM, 512GB SSD, 2560x1600 IPS display. Great value for students and home office.",84900,EUR,80,1,1,Lenovo-IdeaPad-Slim-Front.jpg;Lenovo-IdeaPad-Slim-Side.jpg
+LENOVO-LEGION-7I,Lenovo Legion Pro 7i 16,"16-inch gaming powerhouse with Intel Core i9-14900HX, 32GB DDR5 RAM, 1TB SSD, NVIDIA RTX 4080 12GB, 240Hz WQXGA display. Built to dominate.",279900,EUR,20,1,1,Lenovo-Legion-Pro-Front.jpg;Lenovo-Legion-Pro-Side.jpg
