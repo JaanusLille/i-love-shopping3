@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import QuantityControls from "../components/QuantityControls";
 import { buildApiUrl } from "../utils/apiConfig";
-import "./DesktopsPage.css";
+import "../styles/product-common.css";
 
 // Shape coming FROM backend
 interface ServerImage {
@@ -14,12 +15,14 @@ interface ServerImage {
 interface ServerProduct {
   id: number;
   name: string;
+  slug: string;
   description?: string | null;
   priceCents: number;
   currency: string;
   stock: number;
   reservedStock?: number;
   images?: ServerImage[];
+  brandName?: string | null;
   averageRating?: number | null;
   ratingCount?: number | null;
 }
@@ -28,6 +31,7 @@ interface ServerProduct {
 export interface Product {
   id: number;
   name: string;
+  slug: string;
   description?: string | null;
   price: number;
   currency: string;
@@ -35,11 +39,13 @@ export interface Product {
   reservedStock: number;
   imageUrl: string | null;
   imageAlt: string;
+  brandName: string | null;
   averageRating: number;
   ratingCount: number;
 }
 
 type SortOption = "relevance" | "price" | "price-desc" | "rating";
+type ViewMode = "grid" | "list";
 
 const formatPrice = (price: number, currency: string) =>
   `${price.toFixed(2)} ${currency}`;
@@ -57,13 +63,16 @@ const formatRating = (rating: number, count: number) => {
 
 const DesktopsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { addItem, removeItem, getItemQuantity } = useCart();
+  const { addItem, getItemQuantity } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>("relevance");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const PAGE_SIZE_OPTIONS = [12, 24, 48];
+  const [pageSize, setPageSize] = useState(12);
 
   useEffect(() => {
     const fetchDesktops = async () => {
@@ -72,7 +81,7 @@ const DesktopsPage: React.FC = () => {
         setError(null);
 
         const response = await fetch(
-          `${buildApiUrl("products")}?category=desktops&page=${page}&size=12&sortBy=${sortBy}`
+          `${buildApiUrl("products")}?category=desktops&page=${page}&size=${pageSize}&sortBy=${sortBy}`
         );
 
         if (!response.ok) {
@@ -101,6 +110,7 @@ const DesktopsPage: React.FC = () => {
           return {
             id: p.id,
             name: p.name,
+            slug: p.slug,
             description: p.description ?? "",
             price: p.priceCents / 100,
             // eurod. mitte sendid. 
@@ -109,6 +119,7 @@ const DesktopsPage: React.FC = () => {
             reservedStock: p.reservedStock ?? 0,
             imageUrl: firstImage?.url ?? null,
             imageAlt: firstImage?.alt ?? p.name,
+            brandName: p.brandName ?? null,
             averageRating: p.averageRating ?? 0,
             ratingCount: p.ratingCount ?? 0,
           };
@@ -125,7 +136,7 @@ const DesktopsPage: React.FC = () => {
     };
 
     fetchDesktops();
-  }, [sortBy, page]);
+  }, [sortBy, page, pageSize]);
 
   const handleSortChange = (newSort: SortOption) => {
     setSortBy(newSort);
@@ -135,20 +146,56 @@ const DesktopsPage: React.FC = () => {
   return (
     <main className="products-page">
       <div className="products-header">
-        <h1>Desktops</h1>
-        <div className="sort-controls">
-          <label htmlFor="sort-select">Sort by:</label>
-          <select
-            id="sort-select"
-            value={sortBy}
-            onChange={(e) => handleSortChange(e.target.value as SortOption)}
-            className="sort-select"
-          >
-            <option value="relevance">Relevance</option>
-            <option value="price">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="rating">Rating: Highest First</option>
-          </select>
+
+
+
+
+
+
+
+
+
+
+
+        <div className="page-header">
+          <h1>Desktops</h1>
+          <p className="page-subtitle">Explore our desktop computer collection</p>
+        </div>
+        <div className="products-header-right">
+          <div className="sort-controls">
+            <label htmlFor="sort-select">Sort by:</label>
+            <select
+              id="sort-select"
+              value={sortBy}
+              onChange={(e) => handleSortChange(e.target.value as SortOption)}
+              className="sort-select"
+            >
+              <option value="relevance">Relevance</option>
+              <option value="price">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Rating: Highest First</option>
+            </select>
+          </div>
+          <div className="sort-controls">
+            <label htmlFor="view-select">View:</label>
+            <select
+              id="view-select"
+              value={viewMode}
+              onChange={(e) => setViewMode(e.target.value as ViewMode)}
+              className="sort-select"
+            >
+              <option value="grid">Grid</option>
+              <option value="list">List</option>
+            </select>
+          </div>
+
+
+
+
+
+
+
+
         </div>
       </div>
 
@@ -164,13 +211,12 @@ const DesktopsPage: React.FC = () => {
         <p>No desktops found.</p>
       )}
 
-      <section className="products-grid">
+      <section className={viewMode === "grid" ? "products-grid" : "products-list"}>
         {products.map((product) => (
           <article
             key={product.id}
-            // key={product}
-            className="product-card"
-            onClick={() => navigate(`/products/${product.id}`)}
+            className={`product-card${viewMode === "list" ? " product-card--list" : ""}`}
+            onClick={() => navigate(`/products/${product.slug}`)}
           >
             {product.imageUrl && (
               <div className="product-image-wrapper">
@@ -183,6 +229,15 @@ const DesktopsPage: React.FC = () => {
             )}
 
             <div className="product-body">
+
+
+
+              {product.brandName && (
+                <div className="product-brand">{product.brandName}</div>
+              )}
+
+
+
               <h2 className="product-name">{product.name}</h2>
 
               {product.description && (
@@ -201,29 +256,37 @@ const DesktopsPage: React.FC = () => {
                   {formatPrice(product.price, product.currency)}
                 </span>
                 {(() => {
-                  const inCart = getItemQuantity(product.id) > 0;
-                  return inCart ? (
-                    <button
-                      type="button"
-                      className="remove-from-cart-button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeItem(product.id);
-                      }}
-                    >
-                      Remove from cart
-                    </button>
+
+
+
+
+
+
+
+                  const quantity = getItemQuantity(product.id);
+                  const available = product.stock - product.reservedStock;
+                  return quantity > 0 ? (
+                    <QuantityControls
+                      productId={product.id}
+                      stock={available}
+                    />
+
+
+
+
+
+
                   ) : (
                     <button
                       type="button"
                       className="add-to-cart-button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        const available = product.stock - product.reservedStock;
                         if (available > 0) {
                           addItem({
                             id: product.id,
                             name: product.name,
+                            slug: product.slug,
                             price: product.price,
                             currency: product.currency,
                             imageUrl: product.imageUrl,
@@ -232,9 +295,9 @@ const DesktopsPage: React.FC = () => {
                           });
                         }
                       }}
-                      disabled={product.stock - product.reservedStock <= 0}
+                      disabled={available <= 0}
                     >
-                      {product.stock - product.reservedStock > 0 ? "Add to cart" : "Out of Stock"}
+                      {available > 0 ? "Add to cart" : "Out of Stock"}
                     </button>
                   );
                 })()}
@@ -244,7 +307,7 @@ const DesktopsPage: React.FC = () => {
         ))}
       </section>
 
-      {totalPages > 1 && (
+      {totalPages > 0 && (
         <div className="pagination">
           <button
             onClick={() => setPage(p => Math.max(0, p - 1))}
@@ -263,6 +326,25 @@ const DesktopsPage: React.FC = () => {
           >
             Next
           </button>
+
+
+
+
+
+          <div className="pagination-size-selector">
+            <label htmlFor="page-size-select">Show:</label>
+            <select
+              id="page-size-select"
+              value={pageSize}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
+              className="page-size-select"
+            >
+              {PAGE_SIZE_OPTIONS.map(s => <option key={s} value={s}>{s} per page</option>)}
+            </select>
+          </div>
+
+
+          
         </div>
       )}
     </main>
