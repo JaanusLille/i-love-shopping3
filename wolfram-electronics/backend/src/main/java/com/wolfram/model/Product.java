@@ -42,6 +42,9 @@ public class Product {
     @Column(nullable = false)
     private String name;
 
+    @Column(unique = true)
+    private String slug;
+
     @Column(columnDefinition = "text")
     private String description;
 
@@ -115,6 +118,21 @@ public class Product {
     @UpdateTimestamp
     @Column(nullable = false, columnDefinition = "timestamp with time zone default now()")
     private Instant updatedAt;
+
+    @PrePersist
+    private void generateSlug() {
+        if (this.slug == null && this.name != null) {
+            this.slug = toSlug(this.name);
+        }
+    }
+
+    public static String toSlug(String text) {
+        return text.toLowerCase()
+                .replaceAll("[^a-z0-9\\s-]", "")
+                .replaceAll("\\s+", "-")
+                .replaceAll("-+", "-")
+                .replaceAll("^-|-$", "");
+    }
 
     //   (imperial) convenience getters 
     @Transient

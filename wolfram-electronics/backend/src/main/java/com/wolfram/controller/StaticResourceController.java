@@ -3,20 +3,24 @@ package com.wolfram.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.nio.file.Path;
 
 @RestController
 public class StaticResourceController {
 
     private static final Logger logger = LoggerFactory.getLogger(StaticResourceController.class);
 
+    @Value("${static.files.path:src/main/resources/static}")
+    private String staticFilesPath;
 
     // Konstruktor kontrollib et kas kontroller loodakse
     // public StaticResourceController() {
@@ -63,20 +67,27 @@ public class StaticResourceController {
             }
             
             // logger.info("Extracted file path: '{}'", filePath);
-            
-            String resourcePath = "static/" + filePath;
+
             // logger.info("Looking for resource at classpath: {}", resourcePath);
             
-            Resource resource = new ClassPathResource(resourcePath);
-            
+            Path baseDir = Path.of(staticFilesPath).normalize().toAbsolutePath();
+            Path file = baseDir.resolve(filePath).normalize();
+
+            if (!file.startsWith(baseDir)) {
+                logger.warn("Path traversal attempt blocked: {}", filePath);
+                return ResponseEntity.notFound().build();
+            }
+
+            Resource resource = new FileSystemResource(file);
+
             // logger.info("Resource exists: {}", resource.exists());
             // logger.info("Resource is readable: {}", resource.isReadable());
             // if (resource.exists()) {
             //     logger.info("Resource URL: {}", resource.getURL());
             // }
-            
+
             if (!resource.exists() || !resource.isReadable()) {
-                logger.warn("Resource not found or not readable: {}", resourcePath);
+                logger.warn("Resource not found or not readable: {}", file);
                 return ResponseEntity.notFound().build();
             }
             

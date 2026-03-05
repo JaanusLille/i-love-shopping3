@@ -11,6 +11,7 @@ public record UserDto(
                 String firstName,
                 String lastName,
                 String phoneNumber,
+                String role,
                 Instant createdAt,
                 Instant updatedAt,
                 Boolean twoFactorEnabled) {
@@ -23,6 +24,7 @@ public record UserDto(
                     user.getFirstName(),
                     user.getLastName(),
                     user.getPhoneNumber(),
+                    user.getRole() != null ? user.getRole() : "CUSTOMER",
                     user.getCreatedAt(),
                     user.getUpdatedAt(),
                     user.getTwoFactorEnabled() != null ? user.getTwoFactorEnabled() : false

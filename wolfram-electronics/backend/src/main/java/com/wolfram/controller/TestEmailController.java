@@ -44,29 +44,27 @@ public class TestEmailController {
         // this.wireService = wireService;
     }
 
-    @GetMapping("/test-email")
-
-    
-    public String sendTestEmail() {
-        System.out.println(" ::: --- :::  /api/test-email endpoint was called!!! ");
-
-        try {
-            emailService.sendSimpleEmail(
-                    "TESTEMAIL@gmail.com",
-                    "Test email from Spring Boot",
-                    "If you see this, Gmail SMTP is working!"
-            );
-            System.out.println("::: --- :::  emailService.sendSimpleEmail() finished without exception! !!");
-
-            return "TEST EMAIL SENT (if Configuration is correct! )  ";
-
-        } catch (Exception e) {
-            System.out.println("::: --- :::  Exception while sending email");
-
-            // System.out.println("::: --- :::  EMAIL METHOD WORKING!!!");
-
-            e.printStackTrace();
-            return "Error sending email: " + e.getMessage();
-        }
-    }
+    // @GetMapping("/test-email")
+    // public String sendTestEmail() {
+    //     System.out.println(" ::: --- :::  /api/test-email endpoint was called!!! ");
+    //
+    //     try {
+    //         emailService.sendSimpleEmail(
+    //                 "TESTEMAIL@gmail.com",
+    //                 "Test email from Spring Boot",
+    //                 "If you see this, Gmail SMTP is working!"
+    //         );
+    //         System.out.println("::: --- :::  emailService.sendSimpleEmail() finished without exception! !!");
+    //
+    //         return "TEST EMAIL SENT (if Configuration is correct! )  ";
+    //
+    //     } catch (Exception e) {
+    //         System.out.println("::: --- :::  Exception while sending email");
+    //
+    //         // System.out.println("::: --- :::  EMAIL METHOD WORKING!!!");
+    //
+    //         e.printStackTrace();
+    //         return "Error sending email: " + e.getMessage();
+    //     }
+    // }
 }

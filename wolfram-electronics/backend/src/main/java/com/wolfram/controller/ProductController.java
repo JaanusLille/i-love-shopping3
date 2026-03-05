@@ -3,6 +3,7 @@ package com.wolfram.controller;
 import com.wolfram.dto.FacetFilterRequest;
 import com.wolfram.dto.FacetedSearchResponse;
 import com.wolfram.dto.ProductDto;
+import com.wolfram.dto.ProductSuggestionDto;
 import com.wolfram.dto.request.CreateProductRequest;
 import com.wolfram.dto.request.UpdateProductRequest;
 import com.wolfram.service.ProductService;
@@ -87,31 +88,51 @@ public class ProductController {
         return productService.searchWithFacets(filters, pageable);
     }
 
-    // Get details
-    @GetMapping("/{id}")
-    public ProductDto get(@PathVariable Long id) {
-        return productService.get(id);
+    @GetMapping("/suggestions")
+    public List<ProductSuggestionDto> suggestions(
+            @RequestParam String q,
+            @RequestParam(defaultValue = "6") int limit) {
+        if (q == null || q.isBlank() || q.trim().length() < 2) {
+            return List.of();
+        }
+        return productService.getSuggestions(q.trim(), Math.min(limit, 10));
     }
 
-    // Create
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProductDto create(@Valid @RequestBody CreateProductRequest req) {
-        return productService.create(req);
+    @GetMapping("/{slug}")
+    public ProductDto getBySlug(@PathVariable String slug) {
+        return productService.getBySlug(slug);
     }
 
-    // Update (full or partial)
-    @PatchMapping("/{id}")
-    public ProductDto update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest req) {
-        return productService.update(id, req);
+    @GetMapping("/{slug}/recommendations")
+    public List<ProductSuggestionDto> getRecommendationsBySlug(
+            @PathVariable String slug,
+            @RequestParam(defaultValue = "6") int limit) {
+        return productService.getRecommendationsBySlug(slug, limit);
     }
 
-    // Delete
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        productService.delete(id);
-    }
+    // ---------------------------------------------------------------------------------------
+
+
+    // // Create
+    // @PostMapping
+    // @ResponseStatus(HttpStatus.CREATED)
+    // public ProductDto create(@Valid @RequestBody CreateProductRequest req) {
+    //     return productService.create(req);
+    // }
+
+    // // Update (full or partial)
+    // @PatchMapping("/{id}")
+    // public ProductDto update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest req) {
+    //     return productService.update(id, req);
+    // }
+
+    // // Delete
+    // @DeleteMapping("/{id}")
+    // @ResponseStatus(HttpStatus.NO_CONTENT)
+    // public void delete(@PathVariable Long id) {
+    //     productService.delete(id);
+    // }
+    // ---------------------------------------------------------------------------------------
 
     // Abimeetob pagination jaoks. las jääb siis siia
     private Pageable buildPageable(int page, int size, String sortBy) {

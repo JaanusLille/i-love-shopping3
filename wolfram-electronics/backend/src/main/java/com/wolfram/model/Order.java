@@ -24,8 +24,12 @@ public class Order {
     private Long id;
 
     // Secure token for guest order  lookup (link in email). Not guessable like order ID. 
-    @Column(unique = true, nullable = false, length = 36)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(unique = true, nullable = false, columnDefinition = "text")
     private String orderAccessToken;
+
+    @Column(unique = true, nullable = false, length = 64)
+    private String orderAccessTokenHash;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = true)
@@ -56,6 +60,13 @@ public class Order {
     // When order became "processed" (shipped). Null = not yet processed
     @Column
     private Instant processedAt;
+
+    @Column
+    private Instant deliveredAt;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean customerConfirmedDelivery = false;
 
     @Convert(converter = EncryptedStringConverter.class)
     @Column(nullable = false, columnDefinition = "text")
@@ -117,8 +128,8 @@ public class Order {
     public enum OrderStatus {
         PENDING_PAYMENT,
         PAID,
-        PROCESSED,  
-        // Shipped (2 min after payment ridht now. This can change. )
+        PROCESSED,
+        DELIVERED,
         CANCELED,
         EXPIRED
     }
@@ -131,13 +142,13 @@ public class Order {
 
     // Returns true if order can still be canceled
     public boolean isCancelable() {
-        return processedAt == null && (status == OrderStatus.PENDING_PAYMENT || status == OrderStatus.PAID);
+        return status == OrderStatus.PENDING_PAYMENT || status == OrderStatus.PAID || status == OrderStatus.PROCESSED;
     }
 
     private static PaymentStatus paymentStatusFrom(OrderStatus s) {
         return switch (s) {
             case PENDING_PAYMENT -> PaymentStatus.PENDING;
-            case PAID, PROCESSED -> PaymentStatus.SUCCESS;
+            case PAID, PROCESSED, DELIVERED -> PaymentStatus.SUCCESS;
             case CANCELED, EXPIRED -> PaymentStatus.FAILURE;
         };
     }

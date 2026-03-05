@@ -12,12 +12,15 @@ public record ProductDto(
     Long id,
     String sku,
     String name,
+    String slug,
     String description,
     Integer priceCents,
     String currency,
     Integer stock,
     Integer reservedStock,
+    Long brandId,
     String brandName,
+    Long categoryId,
     String categoryName,
     List<ProductImageDto> images,
     Integer weightGrams,
@@ -37,10 +40,12 @@ public record ProductDto(
 ) {
   public static ProductDto from(Product p) {
     return new ProductDto(
-        p.getId(), p.getSku(), p.getName(), p.getDescription(),
+        p.getId(), p.getSku(), p.getName(), p.getSlug(), p.getDescription(),
         p.getPriceCents(), p.getCurrency(), p.getStock(),
         p.getReservedStock() != null ? p.getReservedStock() : 0,
+        p.getBrand() == null ? null : p.getBrand().getId(),
         p.getBrand() == null ? null : p.getBrand().getName(),
+        p.getCategory() == null ? null : p.getCategory().getId(),
         p.getCategory() == null ? null : p.getCategory().getName(),
         p.getImages() == null ? List.of() : p.getImages().stream().map(ProductImageDto::from).toList(),
         p.getWeightGrams(), p.getLengthMm(), p.getWidthMm(), p.getHeightMm(),
@@ -55,10 +60,12 @@ public record ProductDto(
   // when open-in-view=false
   public static ProductDto fromSummary(Product p) {
     return new ProductDto(
-        p.getId(), p.getSku(), p.getName(), p.getDescription(),
+        p.getId(), p.getSku(), p.getName(), p.getSlug(), p.getDescription(),
         p.getPriceCents(), p.getCurrency(), p.getStock(),
         p.getReservedStock() != null ? p.getReservedStock() : 0,
+        p.getBrand() == null ? null : p.getBrand().getId(),
         p.getBrand() == null ? null : p.getBrand().getName(),
+        p.getCategory() == null ? null : p.getCategory().getId(),
         p.getCategory() == null ? null : p.getCategory().getName(),
         p.getImages() == null ? List.of() : p.getImages().stream().map(ProductImageDto::from).toList(),
         p.getWeightGrams(), p.getLengthMm(), p.getWidthMm(), p.getHeightMm(),

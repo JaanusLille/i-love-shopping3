@@ -15,6 +15,8 @@ public record OrderDetailDto(
         Instant createdAt,
         Instant updatedAt,
         Instant processedAt,
+        Instant deliveredAt,
+        boolean customerConfirmedDelivery,
         String customerFirstName,
         String customerLastName,
         String customerEmail,

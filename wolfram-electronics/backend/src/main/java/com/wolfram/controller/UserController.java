@@ -48,6 +48,11 @@ public class UserController {
         return userService.verifyTwoFactorLogin(request);
     }
 
+    @PostMapping("/login/complete-2fa-setup")
+    public AuthResponse completeStaffTwoFactorSetup(@Valid @RequestBody VerifyTwoFactorLoginRequest request) {
+        return userService.completeStaffTwoFactorSetup(request);
+    }
+
     @PostMapping("/refresh")
     public AuthResponse refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
         // logger.info("refreshToken endpoint on käivitatud");

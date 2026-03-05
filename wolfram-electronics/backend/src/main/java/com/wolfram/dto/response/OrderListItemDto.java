@@ -12,5 +12,6 @@ public record OrderListItemDto(
         Order.OrderStatus status,
         Instant createdAt,
         Instant processedAt,
+        Instant deliveredAt,
         int itemCount
 ) {}
