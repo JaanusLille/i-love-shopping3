@@ -21,7 +21,7 @@
     padding: 3rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     text-align: center;
-    max-width: 500px;
+    max-width: 760px;
     width: 100%;
 }
 
@@ -48,10 +48,62 @@
     margin-bottom: 1rem;
 }
 
-.session-id {
-    font-size: 0.9rem;
-    color: #999;
-    font-family: monospace;
+.confirmation-loading {
+    font-size: 0.95rem;
+}
+
+.confirmation-summary {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    text-align: left;
+    background: #fafafa;
+}
+
+.confirmation-summary h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    color: #1f2937;
+}
+
+.confirmation-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    color: #374151;
+}
+
+.confirmation-items {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.confirmation-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    color: #374151;
+}
+
+.confirmation-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+    font-size: 1.05rem;
+    color: #111827;
+}
+
+.confirmation-error {
+    margin-top: 1rem;
+    color: #b91c1c;
+    font-size: 0.95rem;
 }
 
 
@@ -100,6 +152,50 @@
 
 .continue-shopping-button:hover {
     background: #0056b3;
+}
+
+@media (max-width: 600px) {
+    .checkout-success-page {
+        padding: 1rem;
+    }
+
+    .success-container {
+        padding: 1.5rem 1rem;
+    }
+
+    .success-icon {
+        width: 64px;
+        height: 64px;
+        font-size: 36px;
+    }
+
+    .view-orders-button,
+    .continue-shopping-button {
+        width: 100%;
+        padding: 0.75rem 1rem;
+    }
+
+    .confirmation-row,
+    .confirmation-item,
+    .confirmation-total {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .success-container h1 {
+        font-size: 1.5rem;
+    }
+
+    .success-container p {
+        font-size: 0.95rem;
+    }
+
+    .confirmation-summary {
+        padding: 1rem 0.75rem;
+    }
 }
 
 

@@ -1,0 +1,88 @@
+.about-page {
+    min-height: 78vh;
+    padding: 2rem 1rem;
+}
+
+.about-container {
+    max-width: 980px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+}
+
+.about-hero h1 {
+    margin: 0 0 0.6rem;
+    color: #1f2937;
+}
+
+.about-hero p {
+    margin: 0;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.about-section {
+    margin-top: 1.8rem;
+}
+
+.about-section h2 {
+    margin: 0 0 0.8rem;
+    color: #111827;
+}
+
+.about-grid,
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.about-card,
+.team-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    background: #fafafa;
+}
+
+.about-card h3,
+.team-card h3 {
+    margin: 0 0 0.45rem;
+    color: #111827;
+}
+
+.about-card p,
+.team-card p,
+.about-mission {
+    margin: 0;
+    color: #374151;
+    line-height: 1.6;
+}
+
+.social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.social-links a {
+    text-decoration: none;
+    color: #4f46e5;
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.social-links a:hover {
+    background: #e0e7ff;
+}
+
+@media (max-width: 640px) {
+    .about-container {
+        padding: 1.25rem;
+    }
+}

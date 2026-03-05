@@ -1,0 +1,289 @@
+/* Kataloogi modali stiilid  */
+.catm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.catm-modal {
+    background-color: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 440px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.catm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.catm-header h2 {
+    color: #ffffff;
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.catm-close {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    line-height: 1;
+}
+
+.catm-close:hover {
+    color: #ffffff;
+}
+
+.catm-close:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Error / Success */
+.catm-error {
+    background-color: rgba(255, 80, 80, 0.1);
+    border: 1px solid rgba(255, 80, 80, 0.3);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.catm-error p {
+    color: #ff8080;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.catm-success {
+    background-color: rgba(80, 200, 120, 0.1);
+    border: 1px solid rgba(80, 200, 120, 0.3);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.catm-success p {
+    color: #50c878;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Add row */
+.catm-add-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.catm-add-input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #333;
+    background-color: #0f0f0f;
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+
+.catm-add-input:focus {
+    outline: none;
+    border-color: #646cff;
+}
+
+.catm-add-input:disabled {
+    opacity: 0.5;
+}
+
+.catm-add-button {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #50c878;
+    background-color: rgba(80, 200, 120, 0.1);
+    color: #50c878;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.catm-add-button:hover:not(:disabled) {
+    background-color: rgba(80, 200, 120, 0.2);
+}
+
+.catm-add-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Items list */
+.catm-list {
+    overflow-y: auto;
+    flex: 1;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+}
+
+.catm-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.catm-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.catm-list::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 4px;
+}
+
+.catm-empty {
+    padding: 2rem;
+    text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.catm-item {
+    border-bottom: 1px solid #222;
+    padding: 0.5rem 0.75rem;
+}
+
+.catm-item:last-child {
+    border-bottom: none;
+}
+
+/* View mode */
+.catm-item-view {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.catm-item-name {
+    color: #cccccc;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.catm-item-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.catm-btn-edit,
+.catm-btn-delete,
+.catm-btn-save,
+.catm-btn-cancel {
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+    border: 1px solid;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.catm-btn-edit {
+    border-color: #646cff;
+    background-color: rgba(100, 108, 255, 0.1);
+    color: #646cff;
+}
+
+.catm-btn-edit:hover:not(:disabled) {
+    background-color: rgba(100, 108, 255, 0.2);
+}
+
+.catm-btn-delete {
+    border-color: #ff6666;
+    background-color: rgba(255, 80, 80, 0.08);
+    color: #ff6666;
+}
+
+.catm-btn-delete:hover:not(:disabled) {
+    background-color: rgba(255, 80, 80, 0.18);
+}
+
+.catm-btn-save {
+    border-color: #50c878;
+    background-color: rgba(80, 200, 120, 0.1);
+    color: #50c878;
+}
+
+.catm-btn-save:hover:not(:disabled) {
+    background-color: rgba(80, 200, 120, 0.2);
+}
+
+.catm-btn-cancel {
+    border-color: #555;
+    background-color: #2a2a2a;
+    color: #aaa;
+}
+
+.catm-btn-cancel:hover:not(:disabled) {
+    background-color: #3a3a3a;
+}
+
+.catm-btn-edit:disabled,
+.catm-btn-delete:disabled,
+.catm-btn-save:disabled,
+.catm-btn-cancel:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Edit mode */
+.catm-item-edit {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.catm-edit-input {
+    flex: 1;
+    padding: 0.35rem 0.6rem;
+    border-radius: 5px;
+    border: 1px solid #444;
+    background-color: #0f0f0f;
+    color: #ffffff;
+    font-size: 0.85rem;
+}
+
+.catm-edit-input:focus {
+    outline: none;
+    border-color: #646cff;
+}
+
+.catm-edit-input:disabled {
+    opacity: 0.5;
+}
+
+@media (max-width: 480px) {
+    .catm-modal {
+        max-width: 100%;
+        max-height: 90vh;
+    }
+}
