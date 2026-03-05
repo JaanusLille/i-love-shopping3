@@ -8,6 +8,7 @@ export interface User {
     firstName: string;
     lastName: string;
     phoneNumber: string;
+    role: string;
     createdAt: string;
     updatedAt: string;
 }

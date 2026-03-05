@@ -203,7 +203,7 @@ const CartPage: React.FC = () => {
                             {item.imageUrl && (
                                 <div
                                     className="cart-item-image"
-                                    onClick={() => navigate(`/products/${item.id}`)}
+                                    onClick={() => navigate(`/products/${item.slug ?? item.id}`)}
                                 >
                                     <img src={item.imageUrl} alt={item.imageAlt} />
                                 </div>
@@ -215,7 +215,7 @@ const CartPage: React.FC = () => {
                             <div className="cart-item-info">
                                 <h3
                                     className="cart-item-name"
-                                    onClick={() => navigate(`/products/${item.id}`)}
+                                    onClick={() => navigate(`/products/${item.slug ?? item.id}`)}
                                 >
                                     {item.name}
                                 </h3>
