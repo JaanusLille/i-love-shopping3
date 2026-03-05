@@ -1,5 +1,5 @@
 // Wolfram Electronics
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";

@@ -8,7 +8,7 @@ import "./StaffOrderManagementPage.css";
 // Siia peab rakkkkendama IN-ADS Widgeti
 // Mida haldab Eesti Maa Amet
 
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 // WOLFRAM ELECTRONICS
 
 

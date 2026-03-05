@@ -1,5 +1,5 @@
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { apiClient } from "../../utils/apiClient";
 // import { apiClient } from "../../utils/WolframElectronicsHooks";

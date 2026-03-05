@@ -1,6 +1,6 @@
 
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./DeliveryConfirmationModal.css";

@@ -1,5 +1,5 @@
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";

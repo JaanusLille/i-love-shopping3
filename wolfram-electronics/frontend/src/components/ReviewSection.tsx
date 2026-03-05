@@ -1,5 +1,5 @@
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 
 
 

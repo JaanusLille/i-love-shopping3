@@ -1,5 +1,5 @@
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useState, useEffect, useCallback } from "react";
 // import { useAuth } from "../../wolfram/WolfamInstructions";
 import { useAuth } from "../../context/AuthContext";

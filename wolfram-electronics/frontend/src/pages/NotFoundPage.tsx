@@ -1,5 +1,5 @@
 // Wolfram Electronics
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./NotFoundPage.css";

@@ -1,5 +1,5 @@
 // WOLFRAM ELECTRONICS
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React from "react";
 import { useCart } from "../context/CartContext";
 import "./QuantityControls.css";

@@ -1,5 +1,5 @@
 // Wolfram Electronics
-// www.wolframelectronics.ee
+// www.wolfram-electronics.ee
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { buildApiUrl } from "../utils/apiConfig";
