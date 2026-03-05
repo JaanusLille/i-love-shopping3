@@ -1,0 +1,80 @@
+name: Tests and Performance
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    name: Backend tests (Maven)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wolfram-electronics/backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run backend tests
+        run: ./mvnw test
+
+  frontend-tests:
+    name: Frontend unit + browser user-flow tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wolfram-electronics/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: wolfram-electronics/frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run Vitest
+        run: npm test
+      - name: Run Playwright user-flow tests
+        run: npm run test:e2e
+
+  perf-smoke:
+    name: Nightly performance smoke
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start stack
+        run: docker compose -f wolfram-electronics/compose.yaml up -d
+      - name: Run k6 smoke (products-search)
+        run: |
+          mkdir -p perf/results
+          docker run --rm -i \
+            -v "${PWD}:/work" \
+            -w /work \
+            -e API_BASE_URL="http://host.docker.internal:8080/api" \
+            -e VUS="20" \
+            -e DURATION="20s" \
+            grafana/k6 run perf/k6/products-search.js \
+            --summary-export perf/results/products-search-smoke-summary.json
+      - name: Upload performance artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-smoke-results
+          path: perf/results/*.json
+      - name: Stop stack
+        if: always()
+        run: docker compose -f wolfram-electronics/compose.yaml down
