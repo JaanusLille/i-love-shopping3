@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wolfram-electronics.ee/sitemap.xml
