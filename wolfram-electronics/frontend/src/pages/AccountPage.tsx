@@ -11,10 +11,27 @@ interface AccountDetails {
     email: string;
     firstName: string;
     lastName: string;
+    role: string;
     createdAt: string;
     updatedAt: string;
     twoFactorEnabled?: boolean;
 }
+
+// WOLFRAM ELECTRONICS reegel: 
+// Iga roll, mis ei ole CUSTOMER, on staffi roll, ja seega on talle 2FA kohustuslik
+const STAFF_ROLES = ["ADMIN", "CUSTOMER_MANAGER", "PRODUCT_MANAGER", "ORDER_MANAGER", "REVIEW_MANAGER", "SALES", "SUPPORT"];
+const isStaffRole = (role: string) => STAFF_ROLES.includes(role);
+
+const ROLE_LABELS: Record<string, string> = {
+    CUSTOMER: "Customer",
+    ADMIN: "Administrator",
+    CUSTOMER_MANAGER: "Customer Manager",
+    PRODUCT_MANAGER: "Product Manager",
+    ORDER_MANAGER: "Order Manager",
+    REVIEW_MANAGER: "Review Manager",
+    SALES: "Sales",
+    SUPPORT: "Support",
+};
 
 const AccountPage: React.FC = () => {
     const navigate = useNavigate();
@@ -471,6 +488,12 @@ const AccountPage: React.FC = () => {
                             <span className="detail-value">{accountDetails.email}</span>
                         </div>
                         <div className="detail-row">
+                            <span className="detail-label">Account Type:</span>
+                            <span className={`detail-value role-badge ${isStaffRole(accountDetails.role) ? "role-staff" : "role-customer"}`}>
+                                {ROLE_LABELS[accountDetails.role] || accountDetails.role}
+                            </span>
+                        </div>
+                        <div className="detail-row">
                         {/* <div className="detail-label"> */}
                             <span className="detail-label">Account Created:</span>
                             <span className="detail-value">{formatDate(accountDetails.createdAt)}</span>
@@ -492,25 +515,37 @@ const AccountPage: React.FC = () => {
                             {accountDetails.twoFactorEnabled ? (
                                 <div className="two-factor-status enabled">
                                     <p>Two Factor Authentification is Enabled</p>
-                                    <button
-                                        type="button"
-                                        className="disable-2fa-button"
-                                        onClick={handleDisable2FA}
-                                        disabled={isDisabling2FA}
-                                    >
-                                        {isDisabling2FA ? "Disabling..." : "Disable 2FA"}
-                                    </button>
+                                    {isStaffRole(accountDetails.role) ? (
+                                        <p className="staff-2fa-notice">
+                                            Two-factor authentication is mandatory for staff accounts and cannot be disabled.
+                                        </p>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="disable-2fa-button"
+                                            onClick={handleDisable2FA}
+                                            disabled={isDisabling2FA}
+                                        >
+                                            {isDisabling2FA ? "Disabling..." : "Disable 2FA"}
+                                        </button>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="two-factor-status disabled">
-                                    <p>Two Factor Authentification is not Enabled</p>
+                                    {isStaffRole(accountDetails.role) ? (
+                                        <p className="staff-2fa-warning">
+                                            Two-factor authentication is mandatory for staff accounts. Please set it up now.
+                                        </p>
+                                    ) : (
+                                        <p>Two Factor Authentification is not Enabled</p>
+                                    )}
                                     {!isSettingUp2FA ? (
                                         <button
                                             type="button"
                                             className="enable-2fa-button"
                                             onClick={handleSetup2FA}
                                         >
-                                            Enable 2FA
+                                            {isStaffRole(accountDetails.role) ? "Set Up 2FA (Required)" : "Enable 2FA"}
                                         </button>
                                     ) : (
                                         <div className="two-factor-setup">
@@ -547,20 +582,22 @@ const AccountPage: React.FC = () => {
                                                         {isVerifying2FA ? "Verifying..." : "Verify & Enable"}
 
                                                     </button>
-                                                    <button
-                                                        type="button"
-                                                        className="cancel-setup-button"
-                                                        onClick={() => {
-                                                            setIsSettingUp2FA(false);
-                                                            setQrCodeDataUri(null);
-                                                            setTwoFactorSecret(null);
-                                                            setVerificationCode("");
-                                                            setError(null);
-                                                        }}
-                                                        disabled={isVerifying2FA}
-                                                    >
-                                                        Cancel
-                                                    </button>
+                                                    {!isStaffRole(accountDetails.role) && (
+                                                        <button
+                                                            type="button"
+                                                            className="cancel-setup-button"
+                                                            onClick={() => {
+                                                                setIsSettingUp2FA(false);
+                                                                setQrCodeDataUri(null);
+                                                                setTwoFactorSecret(null);
+                                                                setVerificationCode("");
+                                                                setError(null);
+                                                            }}
+                                                            disabled={isVerifying2FA}
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -571,45 +608,47 @@ const AccountPage: React.FC = () => {
                     )}
                 </div>
 
-                <div className="account-actions">
-                    {!showDeleteConfirm ? (
-                        <button
-                            type="button"
-                            className="delete-account-button"
-                            onClick={() => setShowDeleteConfirm(true)}
-                            disabled={isDeleting}
-                        >
-                            Delete Account
-                        </button>
-                    ) : (
-                        <div className="delete-confirm">
-                            <p>Are you sure you want to delete your account? This action cannot be undone.</p>
-                            <div className="delete-confirm-buttons">
-                                <button
-                                    type="button"
-                                    className="confirm-delete-button"
-                                    onClick={handleDeleteAccount}
-                                    disabled={isDeleting}
-                                >
-                                    {isDeleting ? "Deleting..." : "Yes, Delete Account"}
-                                </button>
-                                <button
-                                    type="button"
-                                    className="cancel-delete-button"
-                                    onClick={() => {
-                                        setShowDeleteConfirm(false);
-                                        setError(null);
-                                        // setError(falseView);
-                                    }}
-                                    disabled={isDeleting}
-                                >
-                                    Cancel
-                                </button>
+                {accountDetails && !isStaffRole(accountDetails.role) && (
+                    <div className="account-actions">
+                        {!showDeleteConfirm ? (
+                            <button
+                                type="button"
+                                className="delete-account-button"
+                                onClick={() => setShowDeleteConfirm(true)}
+                                disabled={isDeleting}
+                            >
+                                Delete Account
+                            </button>
+                        ) : (
+                            <div className="delete-confirm">
+                                <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+                                <div className="delete-confirm-buttons">
+                                    <button
+                                        type="button"
+                                        className="confirm-delete-button"
+                                        onClick={handleDeleteAccount}
+                                        disabled={isDeleting}
+                                    >
+                                        {isDeleting ? "Deleting..." : "Yes, Delete Account"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="cancel-delete-button"
+                                        onClick={() => {
+                                            setShowDeleteConfirm(false);
+                                            setError(null);
+                                            // setError(falseView);
+                                        }}
+                                        disabled={isDeleting}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    )}
-                    {/* )} */}
-                </div>
+                        )}
+                        {/* )} */}
+                    </div>
+                )}
             </div>
         </main>
     );

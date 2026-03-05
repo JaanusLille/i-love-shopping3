@@ -1,3 +1,5 @@
+// WOLFRAM ELECTRONICS
+// www.wolframelectronics.ee
 // import React from "react";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -6,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../utils/apiClient";
 import { buildApiUrl } from "../utils/apiConfig";
 import { isNetworkError, NETWORK_ERROR_MESSAGE } from "../utils/networkError";
+import { PARCEL_MACHINES } from "../utils/parcelMachines";
 import "./CheckoutPage.css";
 
 const CHECKOUT_ORDER_ID_KEY = "wolfram-checkout-order-id";
@@ -745,152 +748,9 @@ const CheckoutPage: React.FC = () => {
                                                             required
                                                         >
                                                             <option value="">Select a parcel machine</option>
-                                                            <option value="Tallinna Akadeemia Coop Konsumi pakiautomaat">Tallinna Akadeemia Coop Konsumi pakiautomaat</option>
-                                                            <option value="Tallinna Nõmme tee 23 Maxima X pakiautomaat">Tallinna Nõmme tee 23 Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Nõmme turu pakiautomaat">Tallinna Nõmme turu pakiautomaat</option>
-                                                            <option value="Tallinna Nurmenuku pakiautomaat">Tallinna Nurmenuku pakiautomaat</option>
-                                                            <option value="Tallinna Õismäe Maxima XX pakiautomaat">Tallinna Õismäe Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Paasiku Grossi pakiautomaat">Tallinna Paasiku Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Pääsküla RIMI pakiautomaat">Tallinna Pääsküla RIMI pakiautomaat</option>
-                                                            <option value="Tallinna Paepargi Maxima XX pakiautomaat">Tallinna Paepargi Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Pallasti pakiautomaat">Tallinna Pallasti pakiautomaat</option>
-                                                            <option value="Tallinna Pärnu mnt 390b Maxima X pakiautomaat">Tallinna Pärnu mnt 390b Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Pelgulinna Selveri pakiautomaat">Tallinna Pelgulinna Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Pirita Keskuse pakiautomaat">Tallinna Pirita Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Pirita Selveri pakiautomaat">Tallinna Pirita Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Põhja pst Neste pakiautomaat">Tallinna Põhja pst Neste pakiautomaat</option>
-                                                            <option value="Tallinna Punane 50 pakiautomaat">Tallinna Punane 50 pakiautomaat</option>
-                                                            <option value="Tallinna Rannamõisa Lidl pakiautomaat">Tallinna Rannamõisa Lidl pakiautomaat</option>
-                                                            <option value="Tallinna Raudalu Coop Konsumi pakiautomaat">Tallinna Raudalu Coop Konsumi pakiautomaat</option>
-                                                            <option value="Tallinna Rocca al Mare pakiautomaat">Tallinna Rocca al Mare pakiautomaat</option>
-                                                            <option value="Tallinna Sikupilli pakiautomaat">Tallinna Sikupilli pakiautomaat</option>
-                                                            <option value="Tallinna Smuuli Maxima XX pakiautomaat">Tallinna Smuuli Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Solaris Keskuse pakiautomaat">Tallinna Solaris Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Sõpruse pst 171 Maxima X pakiautomaat">Tallinna Sõpruse pst 171 Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Sõpruse Rimi pakiautomaat">Tallinna Sõpruse Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Stockmanni pakiautomaat">Tallinna Stockmanni pakiautomaat</option>
-                                                            <option value="Tallinna Stroomi Keskuse pakiautomaat">Tallinna Stroomi Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Sütiste Maxima X pakiautomaat">Tallinna Sütiste Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna T1 Keskuse pakiautomaat">Tallinna T1 Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Tähesaju Selveri pakiautomaat">Tallinna Tähesaju Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Talleke ja Pullike pakiautomaat">Tallinna Talleke ja Pullike pakiautomaat</option>
-                                                            <option value="Tallinna Taltech pakiautomaat">Tallinna Taltech pakiautomaat</option>
-                                                            <option value="Tallinna Tammsaare Ärikeskuse pakiautomaat">Tallinna Tammsaare Ärikeskuse pakiautomaat</option>
-                                                            <option value="Tallinna Tammsaare Maxima XX pakiautomaat">Tallinna Tammsaare Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Tatari 51 pakiautomaat">Tallinna Tatari 51 pakiautomaat</option>
-                                                            <option value="Tallinna Tatari Rimi pakiautomaat">Tallinna Tatari Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Telliskivi Rimi pakiautomaat">Tallinna Telliskivi Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Tondi Selveri pakiautomaat">Tallinna Tondi Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Tondiraba Maxima XX pakiautomaat">Tallinna Tondiraba Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Tööstuse Rimi pakiautomaat">Tallinna Tööstuse Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Torupilli Selveri pakiautomaat">Tallinna Torupilli Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Ülemiste City Selveri pakiautomaat">Tallinna Ülemiste City Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Ümera Maxima XX pakiautomaat">Tallinna Ümera Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Valdeku Maxima X pakiautomaat">Tallinna Valdeku Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Valdeku Selver ABC pakiautomaat">Tallinna Valdeku Selver ABC pakiautomaat</option>
-                                                            <option value="Tallinna Vikerlase Rimi pakiautomaat">Tallinna Vikerlase Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Vilde tee Maxima XX pakiautomaat">Tallinna Vilde tee Maxima XX pakiautomaat</option>
-                                                            <option value="Tallinna Viru Keskuse bussiterminali pakiautomaat">Tallinna Viru Keskuse bussiterminali pakiautomaat</option>
-                                                            <option value="Tallinna Apollo Plaza pakiautomaat">Tallinna Apollo Plaza pakiautomaat</option>
-                                                            <option value="Tallinna Arsenali Keskuse pakiautomaat">Tallinna Arsenali Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Astangu Maxima X pakiautomaat">Tallinna Astangu Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Balti Jaama pakiautomaat">Tallinna Balti Jaama pakiautomaat</option>
-                                                            <option value="Tallinna Balti Jaama turu pakiautomaat">Tallinna Balti Jaama turu pakiautomaat</option>
-                                                            <option value="Tallinna Donte Ärikeskuse pakiautomaat">Tallinna Donte Ärikeskuse pakiautomaat</option>
-                                                            <option value="Tallinna Ehitajate tee Grossi pakiautomaat">Tallinna Ehitajate tee Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Ehitajate tee Maxima XXX pakiautomaat">Tallinna Ehitajate tee Maxima XXX pakiautomaat</option>
-                                                            <option value="Tallinna Haabersti Rimi pakiautomaat">Tallinna Haabersti Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Idakeskuse pakiautomaat">Tallinna Idakeskuse pakiautomaat</option>
-                                                            <option value="Tallinna Jannseni Maxima X pakiautomaat">Tallinna Jannseni Maxima X pakiautomaat</option>
-                                                            <option value="Tallinna Järve Keskuse pakiaautomaat">Tallinna Järve Keskuse pakiaautomaat</option>
-                                                            <option value="Tallinna Järveotsa Grossi pakiautomaat">Tallinna Järveotsa Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Juhkentali Rimi pakiautomaat">Tallinna Juhkentali Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Kadaka Selveri pakiautomaat">Tallinna Kadaka Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Kakumäe Selveri pakiautomaat">Tallinna Kakumäe Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Kärberi Keskuse pakiautomaat">Tallinna Kärberi Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Kari Grossipoe pakiautomaat">Tallinna Kari Grossipoe pakiautomaat</option>
-                                                            <option value="Tallinna Kivila Grossi pakiautomaat">Tallinna Kivila Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Kolde Rimi pakiautomaat">Tallinna Kolde Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Kollase keskuse pakiautomaat">Tallinna Kollase keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Kristiine Keskuse pakiautomaat">Tallinna Kristiine Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Läänemere Selveri pakiautomaat">Tallinna Läänemere Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Lasnamäe Centrumi pakiautomaat">Tallinna Lasnamäe Centrumi pakiautomaat</option>
-                                                            <option value="Tallinna Lasnamäe Prisma pakiautomaat">Tallinna Lasnamäe Prisma pakiautomaat</option>
-                                                            <option value="Tallinna Lastekodu Grossi pakiautomaat">Tallinna Lastekodu Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Linnamäe Maxima XXX pakiautomaat">Tallinna Linnamäe Maxima XXX pakiautomaat</option>
-                                                            <option value="Tallinna Luha 17 pakiautomaat">Tallinna Luha 17 pakiautomaat</option>
-                                                            <option value="Tallinna Magdaleena pakiautomaat">Tallinna Magdaleena pakiautomaat</option>
-                                                            <option value="Tallinna Magistrali Keskuse pakiautomaat">Tallinna Magistrali Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Mähe Grossi pakiautomaat">Tallinna Mähe Grossi pakiautomaat</option>
-                                                            <option value="Tallinna Männiku Rimi pakiautomaat">Tallinna Männiku Rimi pakiautomaat</option>
-                                                            <option value="Tallinna Marienthali keskuse pakiautomaat">Tallinna Marienthali keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Merimetsa Selveri pakiautomaat">Tallinna Merimetsa Selveri pakiautomaat</option>
-                                                            <option value="Tallinna Mustakivi Keskuse pakiautomaat">Tallinna Mustakivi Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Mustamäe Keskuse pakiautomaat">Tallinna Mustamäe Keskuse pakiautomaat</option>
-                                                            <option value="Tallinna Mustika Keskuse pakiaautomaat">Tallinna Mustika Keskuse pakiaautomaat</option>
-                                                            <option value="Tallinna Nautica Keskuse pakiautomaat">Tallinna Nautica Keskuse pakiautomaat</option>
-                                                            <option value="Haabneeme Coop Konsumi pakiautomaat">Haabneeme Coop Konsumi pakiautomaat</option>
-                                                            <option value="Klooga pakiautomaat">Klooga pakiautomaat</option>
-                                                            <option value="Muuga Maxima X pakiautomaat">Muuga Maxima X pakiaautomaat</option>
-                                                            <option value="Alavere pakiautomaat">Alavere pakiaautomaat</option>
-                                                            <option value="Viimsi Pärnamäe Rimi pakiautomaat">Viimsi Pärnamäe Rimi pakiaautomaat</option>
-                                                            <option value="Järveküla Rimi pakiautomaat">Järveküla Rimi pakiaautomaat</option>
-                                                            <option value="Padise Keskuse tee pakiautomaat">Padise Keskuse tee pakiautomaat</option>
-                                                            <option value="Paldiski Coop Konsumi pakiautomaat">Paldiski Coop Konsumi pakiautomaat</option>
-                                                            <option value="Paldiski Maxima X pakiaautomaat">Paldiski Maxima X pakiaautomaat</option>
-                                                            <option value="Jüri Coop Konsumi pakiautomaat">Jüri Coop Konsumi pakiautomaat</option>
-                                                            <option value="Jüri Grossi pakiaautomaat">Jüri Grossi pakiaautomaat</option>
-                                                            <option value="Peetri Keskuse pakiautomaat">Peetri Keskuse pakiaautomaat</option>
-                                                            <option value="Kose Grossi pakiautomaat">Kose Grossi pakiautomaat</option>
-                                                            <option value="Peetri Selveri pakiautomaat">Peetri Selveri pakiautomaat</option>
-                                                            <option value="Tiskre Prisma pakiautomaat">Tiskre Prisma pakiautomaat</option>
-                                                            <option value="Kose-Uuemõisa pakiautomaat">Kose-Uuemõisa pakiautomaat</option>
-                                                            <option value="Turba kaupluse pakiaautomaat">Turba kaupluse pakiaautomaat</option>
-                                                            <option value="Kostivere Meie kaupluse pakiautomaat">Kostivere Meie kaupluse pakiautomaat</option>
-                                                            <option value="Kaasiku pakiautomaat">Kaasiku pakiautomaat</option>
-                                                            <option value="Raasiku Coop Konsumi pakiaautomaat">Raasiku Coop Konsumi pakiaautomaat</option>
-                                                            <option value="Vääna pakiautomaat">Vääna pakiaautomaat</option>
-                                                            <option value="Vääna-Jõesuu kauplus Maksis pakiautomaat">Vääna-Jõesuu kauplus Maksis pakiautomaat</option>
-                                                            <option value="Vaida Coop kaupluse pakiautomaat">Vaida Coop kaupluse pakiautomaat</option>
-                                                            <option value="Kuusalu Coop Konsumi pakiaautomaat">Kuusalu Coop Konsumi pakiaautomaat</option>
-                                                            <option value="Randvere Meie kaupluse pakiautomaat">Randvere Meie kaupluse pakiaautomaat</option>
-                                                            <option value="Veskimöldre Keskuse pakiaautomaat">Veskimöldre Keskuse pakiaautomaat</option>
-                                                            <option value="Viimsi Grossi pakiaautomaat">Viimsi Grossi pakiaautomaat</option>
-                                                            <option value="Viimsi Kaubanduskeskuse pakiaautomaat">Viimsi Kaubanduskeskuse pakiaautomaat</option>
-                                                            <option value="Viimsi Rimi pakiaautomaat">Viimsi Rimi pakiaautomaat</option>
-                                                            <option value="Laagri Coop Maksimarketi pakiaautomaat">Laagri Coop Maksimarketi pakiaautomaat</option>
-                                                            <option value="Laagri Veskitammi Maxima X pakiaautomaat">Laagri Veskitammi Maxima X pakiaautomaat</option>
-                                                            <option value="Laagri Veskitammi Selver ABC pakiaautomaat">Laagri Veskitammi Selver ABC pakiaautomaat</option>
-                                                            <option value="Lagedi Keskusehoone pakiautomaat">Lagedi Keskusehoone pakiaautomaat</option>
-                                                            <option value="Roo Prisma pakiaautomaat">Roo Prisma pakiaautomaat</option>
-                                                            <option value="Roobuka pakiautomaat">Roobuka pakiautomaat</option>
-                                                            <option value="Saku Coop Ehituskeskuse pakiaautomaat">Saku Coop Ehituskeskuse pakiaautomaat</option>
-                                                            <option value="Laulasmaa Selver ABC pakiaautomaat">Laulasmaa Selver ABC pakiaautomaat</option>
-                                                            <option value="Saku Selveri pakiaautomaat">Saku Selveri pakiaautomaat</option>
-                                                            <option value="Saue Grossi pakiaautomaat">Saue Grossi pakiaautomaat</option>
-                                                            <option value="Saue Kaubakeskuse pakiaautomaat">Saue Kaubakeskuse pakiaautomaat</option>
-                                                            <option value="Tabasalu Keskuse pakiaautomaat">Tabasalu Keskuse pakiaautomaat</option>
-                                                            <option value="Tabasalu Rimi pakiaautomaat">Tabasalu Rimi pakiaautomaat</option>
-                                                            <option value="Haiba Bussijaama pakiaautomaat">Haiba Bussijaama pakiaautomaat</option>
-                                                            <option value="Leppneeme sadama pakiaautomaat">Leppneeme sadama pakiaautomaat</option>
-                                                            <option value="Loksa Grossi pakiaautomaat">Loksa Grossi pakiaautomaat</option>
-                                                            <option value="Aruküla Coop Konsumi pakiaautomaat">Aruküla Coop Konsumi pakiaautomaat</option>
-                                                            <option value="Loo Grossi pakiaautomaat">Loo Grossi pakiautomaat</option>
-                                                            <option value="Aegviidu Meie kaupluse pakiaautomaat">Aegviidu Meie kaupluse pakiaautomaat</option>
-                                                            <option value="Kehra Coop Konsumi pakiaautomaat">Kehra Coop Konsumi pakiaautomaat</option>
-                                                            <option value="Luige Keskuse pakiaautomaat">Luige Keskuse pakiaautomaat</option>
-                                                            <option value="Harku Raamatukogu pakiaautomaat">Harku Raamatukogu pakiaautomaat</option>
-                                                            <option value="Harkujärve Meie kaupluse pakiaautomaat">Harkujärve Meie kaupluse pakiaautomaat</option>
-                                                            <option value="Keila Grossi pakiaautomaat">Keila Grossi pakiaautomaat</option>
-                                                            <option value="Maardu Grossi pakiaautomaat">Maardu Grossi pakiaautomaat</option>
-                                                            <option value="Maardu Maxima X pakiaautomaat">Maardu Maxima X pakiaautomaat</option>
-                                                            <option value="Maardu Maxima XX pakiaautomaat">Maardu Maxima XX pakiaautomaat</option>
-                                                            <option value="Keila Maxima X pakiaautomaat">Keila Maxima X pakiaautomaat</option>
-                                                            <option value="Maardu Pärli Keskuse pakiaautomaat">Maardu Pärli Keskuse pakiaautomaat</option>
-                                                            <option value="Keila Rõõmu kaubamaja pakiaautomaat">Keila Rõõmu kaubamaja pakiaautomaat</option>
-                                                            <option value="Kiili Coop Konsumi pakiaautomaat">Kiili Coop Konsumi pakiautomaat</option>
-                                                            <option value="Kiisa Coop kaupluse pakiaautomaat">Kiisa Coop kaupluse pakiaautomaat</option>
-                                                            <option value="Muraste Coop Konsumi pakiaautomaat">Muraste Coop Konsumi pakiaautomaat</option>
+                                                            {PARCEL_MACHINES.map(pm => (
+                                                                <option key={pm} value={pm}>{pm}</option>
+                                                            ))}
                                                         </select>
                                                         {errors.parcelMachine && (
                                                             <span className="error-message">{errors.parcelMachine}</span>

@@ -10,6 +10,7 @@ export interface CartItem {
     id: number;
     cartItemId?: number;
     name: string;
+    slug?: string;
     price: number;
     currency: string;
     imageUrl: string | null;
