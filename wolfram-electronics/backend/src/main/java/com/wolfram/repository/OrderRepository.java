@@ -20,6 +20,8 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 
     Optional<Order> findByStripePaymentIntentId(String stripePaymentIntentId);
 
+    Optional<Order> findByOrderAccessTokenHash(String orderAccessTokenHash);
+
     Optional<Order> findByOrderAccessToken(String orderAccessToken);
 
     // Fetch order with items and products eagerly
@@ -28,14 +30,33 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     Optional<Order> findByIdWithItems(@Param("id") Long id);
 
     @EntityGraph(attributePaths = { "items", "items.product" })
+    @Query("SELECT o FROM Order o WHERE o.orderAccessTokenHash = :tokenHash")
+    Optional<Order> findByOrderAccessTokenHashWithItems(@Param("tokenHash") String tokenHash);
+
+    @EntityGraph(attributePaths = { "items", "items.product" })
     @Query("SELECT o FROM Order o WHERE o.orderAccessToken = :token")
     Optional<Order> findByOrderAccessTokenWithItems(@Param("token") String token);
 
     @Query("SELECT o FROM Order o WHERE o.user.id = :userId")
     Page<Order> findByUserId(@Param("userId") Long userId, Pageable pageable);
 
-    // Orders that are PAID, not yet processed, and  created more than 10 minutes ago
     @Query("SELECT o FROM Order o WHERE o.status = 'PAID' AND o.processedAt IS NULL " +
            "AND o.createdAt <= :cutoff")
     List<Order> findPaidOrdersReadyForProcessing(@Param("cutoff") Instant cutoff);
+
+    @Query("SELECT o FROM Order o WHERE o.status = 'PROCESSED' AND o.deliveredAt IS NULL " +
+           "AND o.processedAt <= :cutoff")
+    List<Order> findProcessedOrdersReadyForDelivery(@Param("cutoff") Instant cutoff);
+
+    @EntityGraph(attributePaths = { "items", "items.product" })
+    @Query("SELECT o FROM Order o WHERE o.user.id = :userId AND o.status = 'DELIVERED' " +
+           "AND o.customerConfirmedDelivery = false")
+    List<Order> findPendingDeliveryConfirmations(@Param("userId") Long userId);
+
+    @Query("SELECT COUNT(o) > 0 FROM Order o JOIN o.items oi " +
+           "WHERE o.user.id = :userId AND oi.product.id = :productId " +
+           "AND o.customerConfirmedDelivery = true")
+    boolean hasConfirmedDeliveryForProduct(@Param("userId") Long userId, @Param("productId") Long productId);
+
+    boolean existsByItemsProductId(Long productId);
 }

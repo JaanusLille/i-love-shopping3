@@ -42,6 +42,7 @@ public class JwtService {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", user.getId());
         claims.put("email", user.getEmail());
+        claims.put("role", user.getRole() != null ? user.getRole() : "CUSTOMER");
         return generateToken(claims, user.getEmail(), accessTokenExpiration);
     }
 
@@ -85,6 +86,12 @@ public class JwtService {
         return (Long) userId;
     }
 
+
+    public String extractRole(String token) {
+        Claims claims = extractAllClaims(token);
+        Object role = claims.get("role");
+        return role != null ? role.toString() : "CUSTOMER";
+    }
 
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);

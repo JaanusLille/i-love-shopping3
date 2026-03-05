@@ -20,6 +20,7 @@ public interface UserService {
     // AuthResponse Verif2FL(VerifyTwoFactorLoginRequest ll);
         // Test is a fail
     AuthResponse verifyTwoFactorLogin(VerifyTwoFactorLoginRequest request);
+    AuthResponse completeStaffTwoFactorSetup(VerifyTwoFactorLoginRequest request);
     AuthResponse loginOrRegisterOAuth(String email, String firstName, String lastName, String provider, String providerId);
     AuthResponse refreshToken(String refreshToken);
     void revokeToken(String refreshToken);

@@ -17,6 +17,7 @@ import com.stripe.param.checkout.SessionCreateParams;
 import com.stripe.param.checkout.SessionListParams;
 import com.stripe.param.checkout.SessionRetrieveParams;
 import com.wolfram.dto.request.CheckoutItemRequest;
+import com.wolfram.encryption.SensitiveHashService;
 import com.wolfram.repository.ProductRepository;
 import com.wolfram.repository.ProductRepository;
 import com.wolfram.dto.request.CompleteCheckoutRequest;
@@ -72,10 +73,12 @@ public class OrderServiceImpl implements OrderService {
     private final CartService cartService;
     private final EmailService emailService;
     private final PaymentStatusPublisher paymentStatusPublisher;
+    private final SensitiveHashService sensitiveHashService;
     private final String stripeSecretKey;
     private final String stripeWebhookSecret;
     private final String frontendUrl;
     private final int orderProcessingMinutes;
+    private final int orderDeliveryMinutes;
     private final ObjectMapper objectMapper;
 
     public OrderServiceImpl(
@@ -85,20 +88,24 @@ public class OrderServiceImpl implements OrderService {
             CartService cartService,
             EmailService emailService,
             PaymentStatusPublisher paymentStatusPublisher,
+            SensitiveHashService sensitiveHashService,
             @Value("${STRIPE_SECRET_KEY}") String stripeSecretKey,
             @Value("${STRIPE_WEBHOOK_SECRET}") String stripeWebhookSecret,
             @Value("${FRONTEND_URL}") String frontendUrl,
-            @Value("${order.processing.minutes:10}") int orderProcessingMinutes) {
+            @Value("${order.processing.minutes:10}") int orderProcessingMinutes,
+            @Value("${order.delivery.minutes:4}") int orderDeliveryMinutes) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.cartService = cartService;
         this.emailService = emailService;
         this.paymentStatusPublisher = paymentStatusPublisher;
+        this.sensitiveHashService = sensitiveHashService;
         this.stripeSecretKey = stripeSecretKey;
         this.stripeWebhookSecret = stripeWebhookSecret;
         this.frontendUrl = frontendUrl;
         this.orderProcessingMinutes = orderProcessingMinutes;
+        this.orderDeliveryMinutes = orderDeliveryMinutes;
         this.objectMapper = new ObjectMapper();
         Stripe.apiKey = stripeSecretKey;
     }
@@ -160,8 +167,10 @@ public class OrderServiceImpl implements OrderService {
                 .mapToInt(item -> item.priceCents() * item.quantity())
                 .sum();
 
+        String orderAccessToken = UUID.randomUUID().toString();
         Order order = Order.builder()
-                .orderAccessToken(UUID.randomUUID().toString())
+                .orderAccessToken(orderAccessToken)
+                .orderAccessTokenHash(sensitiveHashService.hashForLookup(orderAccessToken))
                 .user(user)
                 .totalCents(totalCents)
                 .currency(request.items().get(0).currency())
@@ -246,7 +255,7 @@ public class OrderServiceImpl implements OrderService {
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setClientReferenceId(order.getId().toString())
                     .setCustomerEmail(request.email())
-                    .setSuccessUrl(frontendUrl + "/checkout/success?session_id={CHECKOUT_SESSION_ID}")
+                    .setSuccessUrl(frontendUrl + "/checkout/success?session_id={CHECKOUT_SESSION_ID}&order_id=" + order.getId() + "&order_token=" + order.getOrderAccessToken())
                     .setCancelUrl(frontendUrl + "/checkout/cancel")
                     .addAllLineItem(lineItems)
                     .build();
@@ -677,6 +686,7 @@ public class OrderServiceImpl implements OrderService {
                 o.getStatus(),
                 o.getCreatedAt(),
                 o.getProcessedAt(),
+                o.getDeliveredAt(),
                 o.getItems().size()
         ));
         return OrderListResponse.from(dtoPage);
@@ -696,7 +706,9 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public OrderDetailDto getOrderByToken(String orderAccessToken) {
-        Order order = orderRepository.findByOrderAccessTokenWithItems(orderAccessToken)
+        String accessTokenHash = sensitiveHashService.hashForLookup(orderAccessToken);
+        Order order = orderRepository.findByOrderAccessTokenHashWithItems(accessTokenHash)
+                .or(() -> orderRepository.findByOrderAccessTokenWithItems(orderAccessToken))
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
         return toOrderDetailDto(order);
     }
@@ -715,8 +727,22 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void cancelOrderByToken(String orderAccessToken) {
-        Order order = orderRepository.findByOrderAccessTokenWithItems(orderAccessToken)
+        String accessTokenHash = sensitiveHashService.hashForLookup(orderAccessToken);
+        Order order = orderRepository.findByOrderAccessTokenHashWithItems(accessTokenHash)
+                .or(() -> orderRepository.findByOrderAccessTokenWithItems(orderAccessToken))
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        if (order.getOrderAccessTokenHash() == null) {
+            order.setOrderAccessTokenHash(accessTokenHash);
+            orderRepository.save(order);
+        }
+        performCancel(order);
+    }
+
+    @Override
+    @Transactional
+    public void cancelOrderByStaff(Long orderId) {
+        Order order = orderRepository.findByIdWithItems(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
         performCancel(order);
     }
 
@@ -726,7 +752,7 @@ public class OrderServiceImpl implements OrderService {
                     (order.getProcessedAt() != null ? " (already processed/shipped)" : ""));
         }
 
-        if (order.getStatus() == Order.OrderStatus.PAID) {
+        if (order.getStatus() == Order.OrderStatus.PAID || order.getStatus() == Order.OrderStatus.PROCESSED) {
             // Refund via Stripe
             String piId = order.getStripePaymentIntentId();
             if (piId != null && !piId.isEmpty()) {
@@ -783,11 +809,58 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+    @Override
+    @Transactional
+    public void deliverOrdersReady() {
+        Instant cutoff = Instant.now().minusSeconds((long) orderDeliveryMinutes * 60);
+        List<Order> orders = orderRepository.findProcessedOrdersReadyForDelivery(cutoff);
+        for (Order order : orders) {
+            order.setDeliveredAt(Instant.now());
+            order.setStatus(Order.OrderStatus.DELIVERED);
+            orderRepository.save(order);
+            logger.info("Order {} marked as DELIVERED", order.getId());
+        }
+    }
+
+    @Override
+    @Transactional
+    public void confirmDelivery(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdWithItems(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+        if (order.getUser() == null || !order.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("Order not found or access denied");
+        }
+        if (order.getStatus() != Order.OrderStatus.DELIVERED && order.getStatus() != Order.OrderStatus.PROCESSED) {
+            throw new IllegalStateException("Order is not in a deliverable status");
+        }
+        if (order.getStatus() == Order.OrderStatus.PROCESSED) {
+            order.setStatus(Order.OrderStatus.DELIVERED);
+        }
+        if (order.getDeliveredAt() == null) {
+            order.setDeliveredAt(Instant.now());
+        }
+        order.setCustomerConfirmedDelivery(true);
+        orderRepository.save(order);
+        logger.info("Customer {} confirmed delivery of order {}", userId, orderId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderDetailDto> getPendingDeliveryConfirmations(Long userId) {
+        List<Order> orders = orderRepository.findPendingDeliveryConfirmations(userId);
+        logger.info("Found {} pending delivery confirmation order(s) for user {}: {}",
+                orders.size(),
+                userId,
+                orders.stream().map(Order::getId).collect(Collectors.toList()));
+        return orders.stream().map(this::toOrderDetailDto).collect(Collectors.toList());
+    }
+
     private OrderDetailDto toOrderDetailDto(Order order) {
         List<OrderItemDetailDto> items = order.getItems().stream()
                 .map(oi -> new OrderItemDetailDto(
                         oi.getProduct().getId(),
                         oi.getProduct().getName(),
+                        oi.getProduct().getSlug(),
                         oi.getQuantity(),
                         oi.getPriceCents(),
                         oi.getCurrency(),
@@ -804,6 +877,8 @@ public class OrderServiceImpl implements OrderService {
                 order.getCreatedAt(),
                 order.getUpdatedAt(),
                 order.getProcessedAt(),
+                order.getDeliveredAt(),
+                Boolean.TRUE.equals(order.getCustomerConfirmedDelivery()),
                 order.getCustomerFirstName(),
                 order.getCustomerLastName(),
                 order.getCustomerEmail(),

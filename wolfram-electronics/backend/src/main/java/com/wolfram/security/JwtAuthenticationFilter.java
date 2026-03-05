@@ -87,10 +87,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     // logger.info("Please do not disturb this developer as he has a migrane");
 
                     if (email != null) {
+                        String role = jwtService.extractRole(jwt);
+                        String grantedRole = "ROLE_" + role;
                         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userId,
                             null,
-                            Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"))
+                            Collections.singletonList(new SimpleGrantedAuthority(grantedRole))
                         );
                         authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authToken);

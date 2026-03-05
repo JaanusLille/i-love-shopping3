@@ -3,16 +3,24 @@ package com.wolfram.service.impl;
 import com.wolfram.dto.*;
 import com.wolfram.dto.request.CreateProductRequest;
 import com.wolfram.dto.request.UpdateProductRequest;
+import org.springframework.data.domain.PageRequest;
 import com.wolfram.model.*;
 import com.wolfram.model.details.DesktopDetails;
 import com.wolfram.model.details.LaptopDetails;
 import com.wolfram.model.details.MonitorDetails;
+import com.wolfram.repository.CartItemRepository;
+import com.wolfram.repository.OrderRepository;
 import com.wolfram.repository.ProductRepository;
+import com.wolfram.repository.ReviewRepository;
+import com.wolfram.repository.ReviewVoteRepository;
 import com.wolfram.service.ProductService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -21,20 +29,37 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class ProductServiceImpl implements ProductService {
+    private static final Logger logger = LoggerFactory.getLogger(ProductServiceImpl.class);
 
     private final ProductRepository productRepository;
+    private final OrderRepository orderRepository;
+    private final CartItemRepository cartItemRepository;
+    private final ReviewRepository reviewRepository;
+    private final ReviewVoteRepository reviewVoteRepository;
 
     @PersistenceContext
     private EntityManager em;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(
+            ProductRepository productRepository,
+            OrderRepository orderRepository,
+            CartItemRepository cartItemRepository,
+            ReviewRepository reviewRepository,
+            ReviewVoteRepository reviewVoteRepository) {
         this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
+        this.cartItemRepository = cartItemRepository;
+        this.reviewRepository = reviewRepository;
+        this.reviewVoteRepository = reviewVoteRepository;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -118,6 +143,14 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(Transactional.TxType.SUPPORTS)
     public ProductDto get(Long id) {
         Product p = productRepository.findWithAllById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        return ProductDto.from(p);
+    }
+
+    @Override
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public ProductDto getBySlug(String slug) {
+        Product p = productRepository.findWithAllBySlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         return ProductDto.from(p);
     }
@@ -206,6 +239,150 @@ public class ProductServiceImpl implements ProductService {
         );
 
         return new FacetedSearchResponse(productsDtoPage, facets);
+    }
+
+    @Override
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public List<ProductSuggestionDto> getSuggestions(String term, int limit) {
+        List<Product> products = productRepository.findSuggestions(
+                term, PageRequest.of(0, limit));
+        return products.stream()
+                .map(ProductSuggestionDto::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(Transactional.TxType.SUPPORTS)
+    public List<ProductSuggestionDto> getRecommendationsBySlug(String slug, int limit) {
+        Product baseProduct = productRepository.findWithAllBySlug(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+
+        int safeLimit = Math.max(1, Math.min(limit, 12));
+        int candidatePoolSize = Math.max(safeLimit * 8, 60);
+
+        List<Product> pool = productRepository.findRecommendationPool(
+                baseProduct.getId(),
+                PageRequest.of(0, candidatePoolSize));
+
+        if (pool.isEmpty()) {
+            return List.of();
+        }
+
+        List<Product> v1Ordered = pool.stream()
+                .sorted(buildV1Comparator(baseProduct))
+                .toList();
+
+        int preselectLimit = Math.max(safeLimit * 3, 24);
+        List<Product> v1Candidates = v1Ordered.stream()
+                .limit(preselectLimit)
+                .toList();
+
+        Map<Long, Double> scores = computeV2Scores(baseProduct, v1Candidates);
+        return v1Candidates.stream()
+                .sorted((a, b) -> {
+                    int scoreCmp = Double.compare(
+                            scores.getOrDefault(b.getId(), 0.0),
+                            scores.getOrDefault(a.getId(), 0.0));
+                    if (scoreCmp != 0) {
+                        return scoreCmp;
+                    }
+                    return buildV1Comparator(baseProduct).compare(a, b);
+                })
+                .limit(safeLimit)
+                .map(ProductSuggestionDto::from)
+                .toList();
+    }
+
+    private Comparator<Product> buildV1Comparator(Product baseProduct) {
+        return Comparator
+                .comparing((Product candidate) -> isSameCategory(baseProduct, candidate), Comparator.reverseOrder())
+                .thenComparing((Product candidate) -> isSameBrand(baseProduct, candidate), Comparator.reverseOrder())
+                .thenComparing(Product::getAverageRating, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(Product::getRatingCount, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparingDouble((Product candidate) -> relativePriceDistance(baseProduct, candidate))
+                .thenComparing(Product::getId, Comparator.nullsLast(Comparator.reverseOrder()));
+    }
+
+    private Map<Long, Double> computeV2Scores(Product baseProduct, List<Product> candidates) {
+        Map<Long, Double> scores = new HashMap<>();
+        if (candidates.isEmpty()) {
+            return scores;
+        }
+
+        long minCreatedEpoch = candidates.stream()
+                .map(Product::getCreatedAt)
+                .filter(java.util.Objects::nonNull)
+                .mapToLong(java.time.Instant::toEpochMilli)
+                .min()
+                .orElse(0L);
+        long maxCreatedEpoch = candidates.stream()
+                .map(Product::getCreatedAt)
+                .filter(java.util.Objects::nonNull)
+                .mapToLong(java.time.Instant::toEpochMilli)
+                .max()
+                .orElse(minCreatedEpoch);
+
+        for (Product candidate : candidates) {
+            double categoryMatch = isSameCategory(baseProduct, candidate) ? 1.0 : 0.0;
+            double brandMatch = isSameBrand(baseProduct, candidate) ? 1.0 : 0.0;
+            double ratingNorm = clamp01((candidate.getAverageRating() == null ? 0.0 : candidate.getAverageRating()) / 5.0);
+            double ratingVolumeNorm = clamp01((candidate.getRatingCount() == null ? 0.0 : candidate.getRatingCount()) / 50.0);
+            double priceSimilarity = 1.0 - relativePriceDistance(baseProduct, candidate);
+            double recencyBoost = normalizeRecency(candidate.getCreatedAt(), minCreatedEpoch, maxCreatedEpoch);
+
+            double score = (0.30 * categoryMatch)
+                    + (0.20 * brandMatch)
+                    + (0.20 * ratingNorm)
+                    + (0.15 * ratingVolumeNorm)
+                    + (0.10 * priceSimilarity)
+                    + (0.05 * recencyBoost);
+
+            scores.put(candidate.getId(), score);
+        }
+
+        return scores;
+    }
+
+    private static boolean isSameCategory(Product baseProduct, Product candidate) {
+        if (baseProduct.getCategory() == null || candidate.getCategory() == null) {
+            return false;
+        }
+        return baseProduct.getCategory().getId().equals(candidate.getCategory().getId());
+    }
+
+    private static boolean isSameBrand(Product baseProduct, Product candidate) {
+        if (baseProduct.getBrand() == null || candidate.getBrand() == null) {
+            return false;
+        }
+        return baseProduct.getBrand().getId().equals(candidate.getBrand().getId());
+    }
+
+    private static double relativePriceDistance(Product baseProduct, Product candidate) {
+        int basePriceCents = baseProduct.getPriceCents() == null ? 0 : baseProduct.getPriceCents();
+        int candidatePriceCents = candidate.getPriceCents() == null ? 0 : candidate.getPriceCents();
+        double denominator = Math.max(1d, basePriceCents);
+        return clamp01(Math.abs(candidatePriceCents - basePriceCents) / denominator);
+    }
+
+    private static double normalizeRecency(java.time.Instant createdAt, long minEpoch, long maxEpoch) {
+        if (createdAt == null) {
+            return 0.0;
+        }
+        if (maxEpoch <= minEpoch) {
+            return 1.0;
+        }
+        long epoch = createdAt.toEpochMilli();
+        return clamp01((epoch - minEpoch) / (double) (maxEpoch - minEpoch));
+    }
+
+    private static double clamp01(double value) {
+        if (value < 0.0) {
+            return 0.0;
+        }
+        if (value > 1.0) {
+            return 1.0;
+        }
+        return value;
     }
 
     private Specification<Product> buildSpecification(
@@ -452,7 +629,32 @@ public class ProductServiceImpl implements ProductService {
         if (!productRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
         }
-        productRepository.deleteById(id);
+
+        if (orderRepository.existsByItemsProductId(id)) {
+            logger.warn("Failed to delete product id={} because it is connected to one or more orders", id);
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Product cannot be deleted because it is connected to one or more orders.");
+        }
+
+        // Product is not linked to order history, so we can safely remove dependent records.
+        List<Long> reviewIds = reviewRepository.findIdsByProductId(id);
+        for (Long reviewId : reviewIds) {
+            reviewVoteRepository.deleteByReviewId(reviewId);
+        }
+        reviewRepository.deleteByProductId(id);
+        cartItemRepository.deleteByProductId(id);
+
+        try {
+            productRepository.deleteById(id);
+            productRepository.flush();
+            logger.info("Product id={} hard-deleted by staff (no order references)", id);
+        } catch (DataIntegrityViolationException ex) {
+            String cause = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();
+            logger.warn("Failed to delete product id={} due to integrity constraint: {}", id, cause);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Product cannot be deleted because it is still referenced by other records.");
+        }
     }
 
     // DELETE

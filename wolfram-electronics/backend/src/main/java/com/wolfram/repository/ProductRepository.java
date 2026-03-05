@@ -44,6 +44,18 @@ public interface ProductRepository
             """)
     Optional<Product> findWithAllById(@Param("id") Long id);
 
+    @Query("""
+              select p from Product p
+                left join fetch p.brand
+                left join fetch p.category
+                left join fetch p.laptop
+                left join fetch p.monitor
+                left join fetch p.desktop
+                left join fetch p.images imgs
+              where p.slug = :slug
+            """)
+    Optional<Product> findWithAllBySlug(@Param("slug") String slug);
+
     Optional<Product> findBySku(String sku);
 
     // Pessimistic locking for inventory reservation
@@ -114,6 +126,27 @@ public interface ProductRepository
             @Param("brandSlugs") List<String> brandSlugs,
             @Param("minPriceCents") Integer minPriceCents,
             @Param("maxPriceCents") Integer maxPriceCents);
+
+    // See tegeleb kiire otsinguga
+    // s.t. pakub välja tooteid algstähtede järgi
+    @EntityGraph(attributePaths = { "brand", "category", "images" })
+    @Query("""
+              select p from Product p
+              where lower(p.name) like lower(concat('%', :term, '%'))
+                 or (p.brand is not null and lower(p.brand.name) like lower(concat('%', :term, '%')))
+              order by p.name asc
+            """)
+    List<Product> findSuggestions(@Param("term") String term, Pageable pageable);
+
+    @EntityGraph(attributePaths = { "brand", "category", "images" })
+    @Query("""
+              select p from Product p
+              where p.id <> :productId
+                and p.stock > coalesce(p.reservedStock, 0)
+            """)
+    List<Product> findRecommendationPool(
+            @Param("productId") Long productId,
+            Pageable pageable);
 
     // Oki. See leiab hinnavahemiku:
     @Query(value = """

@@ -25,4 +25,13 @@ public class OrderProcessingScheduler {
             logger.error("Error in order processing scheduler", e);
         }
     }
+
+    @Scheduled(fixedRate = 60_000)
+    public void deliverProcessedOrders() {
+        try {
+            orderService.deliverOrdersReady();
+        } catch (Exception e) {
+            logger.error("Error in order delivery scheduler", e);
+        }
+    }
 }

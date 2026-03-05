@@ -1,5 +1,6 @@
 package com.wolfram.model;
 
+import com.wolfram.encryption.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -27,13 +28,20 @@ public class User {
     // Nullable for OAUTH  users
 
     @Column(nullable = false, length = 100)
+    @Convert(converter = EncryptedStringConverter.class)
     private String firstName;
 
     @Column(nullable = false, length = 100)
+    @Convert(converter = EncryptedStringConverter.class)
     private String lastName;
 
     @Column(length = 50)
+    @Convert(converter = EncryptedStringConverter.class)
     private String phoneNumber;
+
+    @Column(nullable = false, length = 30)
+    @Builder.Default
+    private String role = "CUSTOMER";
 
     @Column(length = 50)
     private String provider; 
@@ -57,8 +65,12 @@ public class User {
 
         //  Add the token logic into the  readme later       
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(length = 255)
     private String resetToken;
+
+    @Column(length = 64)
+    private String resetTokenHash;
     @Column
     private Instant resetTokenExpiry;
 
@@ -66,6 +78,7 @@ public class User {
 
     // @Column(length = 51 )
     @Column(length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
 
     // Autentimise võti:  
     private String twoFactorSecret;

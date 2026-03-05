@@ -10,6 +10,7 @@ import com.wolfram.dto.request.RegisterRequest;
 import com.wolfram.dto.request.ResetPasswordRequest;
 import com.wolfram.dto.request.VerifyTwoFactorLoginRequest;
 import com.wolfram.dto.request.VerifyTwoFactorRequest;
+import com.wolfram.encryption.SensitiveHashService;
 import com.wolfram.model.RefreshToken;
 import com.wolfram.model.User;
 import com.wolfram.repository.RefreshTokenRepository;
@@ -35,13 +36,23 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+
+    // Kõikidel staff kontodel on 2FA
+    private static final Set<String> STAFF_ROLES = Set.of(
+        "ADMIN", "CUSTOMER_MANAGER", "PRODUCT_MANAGER", "ORDER_MANAGER", "REVIEW_MANAGER", "SALES", "SUPPORT"
+    );
     
+    private static boolean isStaffRole(String role) {
+        return role != null && STAFF_ROLES.contains(role);
+    }
+
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -49,6 +60,7 @@ public class UserServiceImpl implements UserService {
     private final RecaptchaService recaptchaService;
     private final EmailService emailService;
     private final TwoFactorService twoFactorService;
+    private final SensitiveHashService sensitiveHashService;
     private static final SecureRandom secureRandom = new SecureRandom();
     private static final int RESET_TOKEN_LENGTH = 32;
     private static final long RESET_TOKEN_EXPIRY_HOURS = 1; 
@@ -62,7 +74,8 @@ public class UserServiceImpl implements UserService {
             JwtService jwtService,
             RecaptchaService recaptchaService,
             EmailService emailService,
-            TwoFactorService twoFactorService) {
+            TwoFactorService twoFactorService,
+            SensitiveHashService sensitiveHashService) {
                 // change services leter 
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -71,6 +84,7 @@ public class UserServiceImpl implements UserService {
         this.recaptchaService = recaptchaService;
         this.emailService = emailService;
         this.twoFactorService = twoFactorService;
+        this.sensitiveHashService = sensitiveHashService;
     }           
 
     @Override
@@ -116,6 +130,7 @@ public class UserServiceImpl implements UserService {
             .lastName(request.lastName().trim())
             .phoneNumber(request.phoneNumber() != null && !request.phoneNumber().trim().isEmpty() 
                 ? request.phoneNumber().trim() : null)
+            .role("CUSTOMER")
             .build();
 
 
@@ -158,14 +173,43 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        // Check if 2FA is enabled
+        // Check if 2FA is enabled and already set up
         if (user.getTwoFactorEnabled() != null && user.getTwoFactorEnabled()) {
-            // Return response indicating 2FA is required
+            // Return response indicating 2FA verification is required
             return new LoginResponse(
                 true,
+                false,
+                null,
+                null,
                 null,
                 null,
                 null
+            );
+        }
+
+        // Kontrollime et kas sisselogitud staff konto vajab 2FA ülesse seadmist
+        if (isStaffRole(user.getRole()) && user.getTwoFactorSecret() == null) {
+            // Loome 2FA secreti ja QR koodi
+            String secret = twoFactorService.generateSecret();
+            String qrCodeDataUri = twoFactorService.generateQrCodeDataUri(
+                secret,
+                user.getEmail(),
+                TWO_FACTOR_ISSUER
+            );
+
+            // Haldame secretit
+            user.setTwoFactorSecret(secret);
+            userRepository.save(user);
+
+            // 2FA on vajalik!!! 
+            return new LoginResponse(
+                false,
+                true,
+                null,
+                null,
+                null,
+                qrCodeDataUri,
+                secret
             );
         }
 
@@ -175,9 +219,12 @@ public class UserServiceImpl implements UserService {
         
         return new LoginResponse(
             false,
+            false,
             UserDto.from(user),
             accessToken,
-            refreshToken
+            refreshToken,
+            null,
+            null
         );
     }
 
@@ -218,14 +265,78 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public AuthResponse completeStaffTwoFactorSetup(VerifyTwoFactorLoginRequest request) {
+        User user = userRepository.findByEmail(request.email().toLowerCase().trim())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or code"
+            ));
+
+        // Staff kontodele
+        if (!isStaffRole(user.getRole())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "This endpoint is only for staff accounts"
+            );
+        }
+
+        // Secret peab olema juba genereeritud
+        if (user.getTwoFactorSecret() == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Two-factor authentication setup has not been initiated. Please log in first."
+            );
+        }
+
+        if (user.getTwoFactorEnabled() != null && user.getTwoFactorEnabled()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Two-factor authentication is already enabled for this account"
+            );
+        }
+
+        // Võrdleme secretit ja koodi
+        if (!twoFactorService.verifyCode(request.code(), user.getTwoFactorSecret())) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid verification code. Please try again."
+            );
+        }
+
+        // Seame 2FA jäädavalt ülesssse
+        user.setTwoFactorEnabled(true);
+        userRepository.save(user);
+        logger.info("Staff 2FA setup completed for: {} (role: {})", user.getEmail(), user.getRole());
+
+        // Tokkkkkenid
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshToken = createRefreshToken(user);
+
+        return new AuthResponse(
+            UserDto.from(user),
+            accessToken,
+            refreshToken
+        );
+    }
+
+    @Override
     public AuthResponse loginOrRegisterOAuth(String email, String firstName, String lastName, String provider, String providerId) {
         // First, try to find user by provider and providerID
 
         Optional<User> existingOAuthUser = userRepository.findByProviderAndProviderId(provider, providerId);
         
         if (existingOAuthUser.isPresent()) {
-            // User exists with this OAuth account, generate tokens: 
             User user = existingOAuthUser.get();
+
+            // Staff kontod ei või kasutada OAUTH-i
+            if (isStaffRole(user.getRole())) {
+                throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Staff accounts must use email/password with 2FA. OAuth login is not allowed for staff accounts."
+                );
+            }
+
+            // Tokkkenite väljastamine 
             String accessToken = jwtService.generateAccessToken(user);
             String refreshToken = createRefreshToken(user);
             return new AuthResponse(
@@ -240,6 +351,14 @@ public class UserServiceImpl implements UserService {
         
         if (existingEmailUser.isPresent()) {
             User user = existingEmailUser.get();
+
+            // Staff kontod ei või kasutada OAUTH meetodeid
+            if (isStaffRole(user.getRole())) {
+                throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Staff accounts must use email/password with 2FA. OAuth login is not allowed for staff accounts."
+                );
+            }
             
             // If user exists but doesnt have OAuth linked, link it: 
             if (user.getProvider() == null) {
@@ -259,7 +378,7 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        // Create new user with OAuth here
+        // Create new CUSTOMER with OAuth here
 
         User newUser = User.builder()
             .email(email.toLowerCase().trim())
@@ -270,6 +389,7 @@ public class UserServiceImpl implements UserService {
             .lastName(lastName.trim())
             .provider(provider)
             .providerId(providerId)
+            .role("CUSTOMER")
             .build();
 
         User savedUser = userRepository.save(newUser);
@@ -305,7 +425,15 @@ public class UserServiceImpl implements UserService {
         }
 
         // logger.info("Kontrollime et kas RefreshTokkken on andmebaasis olemas");
-        Optional<RefreshToken> tokenOpt = refreshTokenRepository.findByToken(refreshTokenString);
+        String refreshTokenHash = sensitiveHashService.hashForLookup(refreshTokenString);
+        Optional<RefreshToken> tokenOpt = refreshTokenRepository.findByTokenHash(refreshTokenHash);
+        if (tokenOpt.isEmpty()) {
+            tokenOpt = refreshTokenRepository.findByToken(refreshTokenString);
+            tokenOpt.ifPresent(token -> {
+                token.setTokenHash(refreshTokenHash);
+                refreshTokenRepository.save(token);
+            });
+        }
         
         if (tokenOpt.isEmpty()) {
             // logger.warn("RefreshTokkken ei ole andmebaasis");
@@ -334,7 +462,7 @@ public class UserServiceImpl implements UserService {
         // logger.info("Tokkken kehtib. Algab lehe värskendamine.  ID: {}, Email: {}", user.getId(), user.getEmail());
 
         // logger.info("Võtame ära sinu vana tokkkeni");
-        refreshTokenRepository.revokeToken(refreshTokenString);
+        refreshTokenRepository.revokeTokenByHash(refreshTokenHash);
 
         // logger.info("Loome sulle uue RefreshTokkkeni ja uue AcccesssTokkkeni");
         String newAccessToken = jwtService.generateAccessToken(user);
@@ -351,13 +479,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void revokeToken(String refreshTokenString) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenString)
+        String refreshTokenHash = sensitiveHashService.hashForLookup(refreshTokenString);
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(refreshTokenHash)
+            .or(() -> refreshTokenRepository.findByToken(refreshTokenString))
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Refresh token not found"
             ));
 
-        refreshTokenRepository.revokeToken(refreshTokenString);
+        if (refreshToken.getTokenHash() == null) {
+            refreshToken.setTokenHash(refreshTokenHash);
+            refreshTokenRepository.save(refreshToken);
+        }
+        refreshTokenRepository.revokeTokenByHash(refreshTokenHash);
     }
 
     @Override
@@ -378,9 +512,10 @@ public class UserServiceImpl implements UserService {
         int maxRetries = 3;
         for (int attempt = 0; attempt < maxRetries; attempt++) {
             String jwtRefreshToken = jwtService.generateRefreshToken(user);
+            String refreshTokenHash = sensitiveHashService.hashForLookup(jwtRefreshToken);
             
             // Check if token already exists
-            if (refreshTokenRepository.findByToken(jwtRefreshToken).isPresent()) {
+            if (refreshTokenRepository.findByTokenHash(refreshTokenHash).isPresent()) {
                 // Token already exists, so retry (should be extremely rare now with UUID)
                 if (attempt < maxRetries - 1) {
                     continue;
@@ -392,6 +527,7 @@ public class UserServiceImpl implements UserService {
             
             RefreshToken refreshToken = RefreshToken.builder()
                 .token(jwtRefreshToken)
+                .tokenHash(refreshTokenHash)
                 .user(user)
                 .expiresAt(expiresAt)
                 .revoked(false)
@@ -440,9 +576,11 @@ public class UserServiceImpl implements UserService {
         byte[]  tokenBytes = new byte [RESET_TOKEN_LENGTH];
         secureRandom.nextBytes(tokenBytes);
         String resetToken = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+        String resetTokenHash = sensitiveHashService.hashForLookup(resetToken);
         
         // Set token and expirey (1 hour from no)
         user.setResetToken(resetToken);
+        user.setResetTokenHash(resetTokenHash);
         user.setResetTokenExpiry(Instant.now().plusSeconds(RESET_TOKEN_EXPIRY_HOURS * 3600));
         userRepository.save(user);
         
@@ -474,6 +612,7 @@ public class UserServiceImpl implements UserService {
             // Clear the Token if Email fails: 
 
             user.setResetToken(null);
+            user.setResetTokenHash(null);
             user.setResetTokenExpiry(null);
             userRepository.save(user);
             throw new ResponseStatusException(
@@ -491,13 +630,19 @@ public class UserServiceImpl implements UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Reset Token is required"); 
         }
         
-        User user = userRepository.findByResetToken(request.token())
+        String resetTokenHash = sensitiveHashService.hashForLookup(request.token());
+        User user = userRepository.findByResetTokenHash(resetTokenHash)
+            .or(() -> userRepository.findByResetToken(request.token()))
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expiried reset Token"));
+        if (user.getResetTokenHash() == null && user.getResetToken() != null) {
+            user.setResetTokenHash(resetTokenHash);
+        }
         
         // Check if token is expired:
         if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(Instant.now())) {
             // Clear expired token: 
             user.setResetToken(null);
+            user.setResetTokenHash(null);
             user.setResetTokenExpiry(null);
             userRepository.save(user);
             throw new ResponseStatusException(
@@ -509,6 +654,7 @@ public class UserServiceImpl implements UserService {
         // Update password: 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setResetToken(null);
+        user.setResetTokenHash(null);
         user.setResetTokenExpiry(null);
         userRepository.save(user);
         
@@ -591,6 +737,12 @@ public class UserServiceImpl implements UserService {
                 HttpStatus.NOT_FOUND,
                 "User not found"
             ));
+        if (isStaffRole(user.getRole())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Staff accounts must have two-factor authentication enabled at all times. It cannot be disabled."
+            );
+        }
 
         user.setTwoFactorEnabled(false);
         user.setTwoFactorSecret(null);
@@ -606,6 +758,13 @@ public class UserServiceImpl implements UserService {
                 HttpStatus.NOT_FOUND,
                 "User not found"
             ));
+
+        if (isStaffRole(user.getRole())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Staff accounts cannot be deleted through self-service. Contact an administrator."
+            );
+        }
         
         // Revoke all tokens for this user: 
         revokeAllUserTokens(userId);
