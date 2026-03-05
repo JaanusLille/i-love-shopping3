@@ -44,6 +44,9 @@ public class CartController {
             @PathVariable Long itemId,
             @Valid @RequestBody UpdateCartItemRequest request) {
         Long userId = (Long) authentication.getPrincipal();
+        // return cartService.addItem(userId, itemId, request);
+        // return cartService.updateItem(requestObject);
+        // return cartService.updateItem(userId, requestObject);
         return cartService.updateItem(userId, itemId, request);
     }
 

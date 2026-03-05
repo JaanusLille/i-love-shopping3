@@ -28,15 +28,18 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RateLimitFilter rateLimitFilter;
     private final OAuth2AuthenticationSuccessHandler oauth2SuccessHandler;
     private final ApplicationContext applicationContext;
 
     // OAUTH ei tööta kui lazyLoading ei tööta
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
+            RateLimitFilter rateLimitFilter,
             @Lazy OAuth2AuthenticationSuccessHandler oauth2SuccessHandler,
             ApplicationContext applicationContext) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.rateLimitFilter = rateLimitFilter;
         this.oauth2SuccessHandler = oauth2SuccessHandler;
         this.applicationContext = applicationContext;
     }
@@ -67,7 +70,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/users/register", "/users/login", "/users/refresh", "/users/revoke").permitAll()
+                .requestMatchers("/users/register", "/users/login", "/users/login/verify-2fa", "/users/login/complete-2fa-setup", "/users/refresh", "/users/revoke").permitAll()
         // .requestMatchers("/users/forgot-password", "/users/reset-password").permitAll()
         // .requestMatchers("/users/default
 
@@ -81,10 +84,13 @@ public class SecurityConfig {
 
                 // .requestMatchers(HttpMethod.GET, "/products/**", "/test-email").permitAll(); 
                 .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/reviews/product/*/summary").permitAll()
+                .requestMatchers(HttpMethod.GET, "/reviews/product/*").permitAll()
 
                     // email needs yo go separate: 
 
-                .requestMatchers("/test-email").permitAll()
+                // Disabled test email endpoint:
+                // .requestMatchers("/test-email").permitAll()
                 
                 // Allow access to static resources, like pictures
                 .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
@@ -97,9 +103,15 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/orders/checkout").permitAll()
                 // Cancel endpoint (allows both authenticated and guest checkout)
                 .requestMatchers(HttpMethod.POST, "/orders/cancel").permitAll()
+                // Public contact form endpoint
+                .requestMatchers(HttpMethod.POST, "/support/contact").permitAll()
                 // Order lookup by token (public, for email link. and the guest order tracking  system)
                 .requestMatchers(HttpMethod.GET, "/orders/by-token").permitAll()
                 .requestMatchers(HttpMethod.POST, "/orders/by-token/cancel").permitAll()
+
+                // Allow error dispatch so actual error status codes (404, 400, etc.) are not
+                // replaced with 401 by the authentication entry point
+                .requestMatchers("/error").permitAll()
 
                 .anyRequest().authenticated()
             )
@@ -110,7 +122,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(rateLimitFilter, JwtAuthenticationFilter.class);
 
         // Conditionally configure OAuth2 authentification only if ClientRegistrationRepository is available
         try {
