@@ -5,6 +5,7 @@ import com.wolfram.dto.CartItemDto;
 import com.wolfram.dto.request.CheckoutItemRequest;
 import com.wolfram.dto.request.CompleteCheckoutRequest;
 import com.wolfram.dto.request.ReserveRequest;
+import com.wolfram.encryption.SensitiveHashService;
 import com.wolfram.exception.InsufficientStockException;
 import com.wolfram.model.Order;
 import com.wolfram.model.OrderItem;
@@ -32,6 +33,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,6 +59,8 @@ class OrderServiceImplTest {
     private EmailService emailService;
     @Mock
     private PaymentStatusPublisher paymentStatusPublisher;
+    @Mock
+    private SensitiveHashService sensitiveHashService;
 
     private OrderServiceImpl orderService;
 
@@ -65,6 +70,9 @@ class OrderServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(sensitiveHashService.hashForLookup(anyString()))
+                .thenAnswer(inv -> "hash-" + inv.getArgument(0, String.class));
+
         orderService = new OrderServiceImpl(
                 orderRepository,
                 userRepository,
@@ -72,10 +80,12 @@ class OrderServiceImplTest {
                 cartService,
                 emailService,
                 paymentStatusPublisher,
+                sensitiveHashService,
                 "sk_test_dummy",
                 "whsec_dummy",
                 "http://localhost:3000",
-                10
+                2,
+                4
         );
 
         user = User.builder()
