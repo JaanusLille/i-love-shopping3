@@ -6,7 +6,7 @@ import CartPage from "./pages/CartPage";
 import LoginPage from "./pages/LoginPage";
 import Header from "./components/Header";
 import StaffNavbar from "./components/StaffNavbar";
-importdal from "./componentsdal";
+import DeliveryConfirmationModal from "./components/DeliveryConfirmationModal";
 import { useAuth } from "./context/AuthContext";
 import { apiClient } from "./utils/apiClient";
 import { buildApiUrl } from "./utils/apiConfig";

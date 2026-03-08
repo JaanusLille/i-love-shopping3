@@ -113,21 +113,57 @@ const Header: React.FC = () => {
     const cartItemCount = getTotalItems();
 
     const [cartPreviewOpen, setCartPreviewOpen] = useState(false);
+    const [isHoverPreviewEnabled, setIsHoverPreviewEnabled] = useState(false);
     const cartPreviewTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    useEffect(() => {
+        if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+            setIsHoverPreviewEnabled(false);
+            return;
+        }
+
+        const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+        const handleChange = () => {
+            const enabled = mediaQuery.matches;
+            setIsHoverPreviewEnabled(enabled);
+            if (!enabled) {
+                if (cartPreviewTimeout.current) {
+                    clearTimeout(cartPreviewTimeout.current);
+                    cartPreviewTimeout.current = null;
+                }
+                setCartPreviewOpen(false);
+            }
+        };
+
+        handleChange();
+
+        if (typeof mediaQuery.addEventListener === "function") {
+            mediaQuery.addEventListener("change", handleChange);
+            return () => mediaQuery.removeEventListener("change", handleChange);
+        }
+
+        mediaQuery.addListener(handleChange);
+        return () => mediaQuery.removeListener(handleChange);
+    }, []);
+
     const openCartPreview = useCallback(() => {
+        if (!isHoverPreviewEnabled) return;
         if (cartPreviewTimeout.current) {
             clearTimeout(cartPreviewTimeout.current);
             cartPreviewTimeout.current = null;
         }
         setCartPreviewOpen(true);
-    }, []);
+    }, [isHoverPreviewEnabled]);
 
     const closeCartPreview = useCallback(() => {
+        if (!isHoverPreviewEnabled) {
+            setCartPreviewOpen(false);
+            return;
+        }
         cartPreviewTimeout.current = setTimeout(() => {
             setCartPreviewOpen(false);
         }, 200);
-    }, []);
+    }, [isHoverPreviewEnabled]);
 
     const handleLogout = () => {
         logout();
@@ -174,8 +210,6 @@ const Header: React.FC = () => {
                         <option value="en">ENG</option>
                     </select>
 
-                    {/* ÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜ */}
-                    {/* Siiiiin toimub header-is toodete otsimine */}
                     <div className="search-form-wrapper" ref={searchWrapperRef}>
                         <form className="search-form" onSubmit={handleSearchSubmit}>
                             <input
@@ -230,7 +264,6 @@ const Header: React.FC = () => {
                             </ul>
                         )}
                     </div>
-                    {/* ÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜÕÄÖÜ */}
 
                     {isAuthenticated ? (
                         <>
@@ -269,8 +302,8 @@ const Header: React.FC = () => {
 
                     <div
                         className="cart-wrapper"
-                        onMouseEnter={openCartPreview}
-                        onMouseLeave={closeCartPreview}
+                        onMouseEnter={isHoverPreviewEnabled ? openCartPreview : undefined}
+                        onMouseLeave={isHoverPreviewEnabled ? closeCartPreview : undefined}
                     >
                         <button
                             className="cart-button"
@@ -284,7 +317,7 @@ const Header: React.FC = () => {
                             )}
                         </button>
 
-                        {cartPreviewOpen && (
+                        {isHoverPreviewEnabled && cartPreviewOpen && (
                             <div className="cart-preview">
                                 {items.length === 0 ? (
                                     <p className="cart-preview-empty">Your cart is empty</p>

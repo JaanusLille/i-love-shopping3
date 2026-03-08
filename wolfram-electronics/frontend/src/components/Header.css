@@ -261,8 +261,11 @@
   position: absolute;
   top: 100%;
   right: 0;
+  left: auto;
   margin-top: 0.5rem;
   width: 320px;
+  max-width: calc(100vw - 1rem);
+  box-sizing: border-box;
   background-color: #1e1e1e;
   border: 1px solid #333;
   border-radius: 10px;
@@ -526,7 +529,7 @@
 
   .header-top-right {
     width: 100%;
-    justify-content: flex-start;
+    justify-content: flex-end;
     flex-wrap: wrap;
   }
 
@@ -546,7 +549,9 @@
     width: 100%;
   }
   .cart-preview {
-    width: min(320px, calc(100vw - 1rem));
+    width: 320px;
+    max-width: calc(100vw - 1rem);
     right: 0;
+    left: auto;
   }
 }

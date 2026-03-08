@@ -39,7 +39,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
-    
     private static final List<EndpointPolicy> ENDPOINT_POLICIES = List.of(
             new EndpointPolicy("POST", "/users/login", 5, Duration.ofMinutes(1), KeyMode.IP_AND_EMAIL),
             new EndpointPolicy("POST", "/users/register", 5, Duration.ofMinutes(1), KeyMode.IP_AND_EMAIL),
@@ -51,8 +50,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new EndpointPolicy("GET", "/orders/by-token", 20, Duration.ofMinutes(1), KeyMode.IP_ONLY),
             new EndpointPolicy("POST", "/orders/by-token/cancel", 10, Duration.ofMinutes(1), KeyMode.IP_ONLY)
     );
-
-    // Hiljem lisada sinna ka email-test
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -69,7 +66,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
 
         String clientKey = buildRateLimitKey(policy, requestToUse);
-        // String bucketKey = policy.method + ":" + policy.path;
         String bucketKey = policy.method + ":" + policy.path + ":" + clientKey;
         Bucket bucket = buckets.computeIfAbsent(bucketKey, key -> newBucket(policy));
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
@@ -92,7 +88,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static Bucket newBucket(EndpointPolicy policy) {
         Bandwidth limit = Bandwidth.classic(
                 policy.capacity,
-                // Refill.greedy(policy.capacity)
                 Refill.greedy(policy.capacity, policy.refillPeriod)
         );
         return Bucket.builder().addLimit(limit).build();
@@ -109,14 +104,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private static boolean isJsonRequest(HttpServletRequest request) {
         String contentType = request.getContentType();
-        // return contentType != null && contentType.toLowerCase(Locale.ROOT);
         return contentType != null && contentType.toLowerCase(Locale.ROOT).contains(MediaType.APPLICATION_JSON_VALUE);
     }
 
     private static String buildRateLimitKey(EndpointPolicy policy, HttpServletRequest request) throws IOException {
         String ip = extractClientIp(request);
         return switch (policy.keyMode) {
-            // case IP_ONLY -> factor;
             case IP_ONLY -> ip;
             case AUTH_OR_IP -> {
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -218,6 +211,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
                 @Override
                 public void setReadListener(ReadListener listener) {
+                    // Not used in this application flow.
                 }
             };
         }

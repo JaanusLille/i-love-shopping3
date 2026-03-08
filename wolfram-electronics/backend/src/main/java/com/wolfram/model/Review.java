@@ -9,7 +9,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "reviews", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "user_id", "product_id" })
+    @UniqueConstraint(columnNames = {"user_id", "product_id"})
 })
 @Getter
 @Setter

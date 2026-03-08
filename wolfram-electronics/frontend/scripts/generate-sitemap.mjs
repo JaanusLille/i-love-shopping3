@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const siteUrl = (process.env.SITE_URL ?? "https://wolfram-electronics.ee").replace(/\/+$/, "");
+const siteUrl = (process.env.SITE_URL ?? "https://wolfram-electronics.com").replace(/\/+$/, "");
 const rootDir = process.cwd();
 const publicDir = path.join(rootDir, "public");
 const outputFile = path.join(publicDir, "sitemap.xml");

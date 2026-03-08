@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import QuantityControls from "../components/QuantityControls";
 import { buildApiUrl } from "../utils/apiConfig";
-// import "./MonitorsPage.css";
 import "../styles/product-common.css";
 
 // Shape coming FROM backend
@@ -58,8 +57,7 @@ export interface Product {
     ratingCount: number;
 }
 
-type SortOption = "relevance" | "price" | "price-desc" | "rating";
-// type ViewMode = "grid";
+type SortOption = "relevance" | "price" | "price-desc" | "rating" | "rating-asc";
 type ViewMode = "grid" | "list";
 
 const formatPrice = (price: number, currency: string) =>
@@ -90,7 +88,6 @@ const MonitorsPage: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [sortBy, setSortBy] = useState<SortOption>("relevance");
-    // const [mode, setMode] = useState<ViewMode>("grid");
     const [viewMode, setViewMode] = useState<ViewMode>("grid");
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
@@ -166,27 +163,6 @@ const MonitorsPage: React.FC = () => {
         setPage(0); // Reset to first page when sorting changes
     };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     return (
         <main className="products-page">
             <div className="products-header">
@@ -194,32 +170,6 @@ const MonitorsPage: React.FC = () => {
                     <h1>Monitors</h1>
                     <p className="page-subtitle">Discover our selection of high-quality displays</p>
                 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
                 <div className="products-header-right">
                     <div className="sort-controls">
                         <label htmlFor="sort-select">Sort by:</label>
@@ -233,6 +183,7 @@ const MonitorsPage: React.FC = () => {
                             <option value="price">Price: Low to High</option>
                             <option value="price-desc">Price: High to Low</option>
                             <option value="rating">Rating: Highest First</option>
+                            <option value="rating-asc">Rating: Lowest First</option>
                         </select>
                     </div>
                     <div className="sort-controls">
@@ -247,17 +198,6 @@ const MonitorsPage: React.FC = () => {
                             <option value="list">List</option>
                         </select>
                     </div>
-
-
-
-
-
-
-
-
-
-
-
                 </div>
             </div>
 
@@ -349,12 +289,6 @@ const MonitorsPage: React.FC = () => {
                                 </div>
                             )}
 
-
-
-
-
-
-
                             <div className="product-footer">
                                 <span className="product-price">
                                     {formatPrice(product.price, product.currency)}
@@ -425,17 +359,9 @@ const MonitorsPage: React.FC = () => {
                             onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}
                             className="page-size-select"
                         >
-
-
-
                             {PAGE_SIZE_OPTIONS.map(s => <option key={s} value={s}>{s} per page</option>)}
                         </select>
                     </div>
-
-
-
-
-
                 </div>
             )}
         </main>

@@ -44,7 +44,7 @@ export interface Product {
   ratingCount: number;
 }
 
-type SortOption = "relevance" | "price" | "price-desc" | "rating";
+type SortOption = "relevance" | "price" | "price-desc" | "rating" | "rating-asc";
 type ViewMode = "grid" | "list";
 
 const formatPrice = (price: number, currency: string) =>
@@ -174,6 +174,7 @@ const DesktopsPage: React.FC = () => {
               <option value="price">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="rating">Rating: Highest First</option>
+              <option value="rating-asc">Rating: Lowest First</option>
             </select>
           </div>
           <div className="sort-controls">

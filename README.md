@@ -720,6 +720,20 @@ The current schema uses `bigint` primary keys, indexed foreign keys, unique cons
 
 This chapter is completed with measured data from script-based k6 runs and Dockerized application services.
 
+### Introduction
+
+**Q: What was tested?**  
+**A:** We tested how fast the backend responds when many users search for products at the same time. We increased the number of users (20, 100, 300, 600, and 1200) and measured speed, errors, and how many requests the system handled.
+
+**Q: What is p95 latency?**  
+**A:** p95 latency means: if we sort all response times from fastest to slowest, 95% of them are at or below this number. In simple words, it shows the "slow side" for normal users without focusing only on the very worst cases.
+
+**Q: What is Throughput?**  
+**A:** Throughput is how many requests the system can process in one second (req/s). Higher throughput means the system can handle more work at the same time.
+
+**Q: What did we find out?**  
+**A:** The system handled up to 600 concurrent users on the tested search endpoint while keeping p95 below 5 seconds. At 1200 users, many requests failed, so that level is not stable yet.
+
 ### 1) Executive Summary
 
 - Overall release verdict: **Pass with constraints**. Read-path throughput is strong and p95 latency stays well below 5 seconds for tested stable ranges.
@@ -743,7 +757,6 @@ This chapter is completed with measured data from script-based k6 runs and Docke
 | Item | Value |
 |------|-------|
 | Test Date | `2026-03-04` |
-| Commit / Version | `b4916e6` |
 | Runtime | Docker (`wolfram-electronics/compose.yaml`) |
 | Services Included | `frontend`, `backend`, `db`, `rabbitmq`, `test-server` |
 | Excluded Components | External production infrastructure/APM |

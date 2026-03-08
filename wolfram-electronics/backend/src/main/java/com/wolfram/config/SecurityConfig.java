@@ -52,7 +52,18 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(System.getenv().getOrDefault("FRONTEND_URL", "http://localhost")));
+        String frontendUrl = System.getenv().getOrDefault("FRONTEND_URL", "http://localhost");
+        configuration.setAllowedOriginPatterns(List.of(
+                frontendUrl,
+                "http://localhost",
+                "https://localhost",
+                "http://localhost:*",
+                "https://localhost:*",
+                "http://127.0.0.1",
+                "https://127.0.0.1",
+                "http://127.0.0.1:*",
+                "https://127.0.0.1:*"
+        ));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
